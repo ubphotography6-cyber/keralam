@@ -16,7 +16,7 @@ import {
   writeBatch,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
-import { Plus, Search, Users } from 'lucide-react';
+import { ChevronRight, ListChecks, Plus, Search, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../firebase';
 import { getCityLabel, getDistrictLabel } from '../constants/keralaDistricts';
@@ -280,6 +280,26 @@ export const HomeFeedPage: React.FC = () => {
           </div>
         )}
 
+        {profile && (
+          <Link
+            to="/daily-tasks"
+            className="lg:hidden bg-white border border-[#E4E8E5] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 hover:border-[#0B5D46]/40 transition-colors"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ListChecks className="w-4 h-4 text-[#0B5D46] shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#111916] truncate">
+                  {t('dailyTasks.title')} · {t('dailyTasks.xpRange')}
+                </p>
+                <p className="text-[11px] font-mono-tabular text-[#5C6963] truncate">
+                  Lv{levelInfo.level} · {profile.xp} XP
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#5C6963] shrink-0" />
+          </Link>
+        )}
+
         {/* Search Bar */}
         <div className="bg-white border border-[#E4E8E5] rounded-2xl p-3 sm:p-3.5 space-y-3 min-w-0">
           <div className="relative">
@@ -430,6 +450,13 @@ export const HomeFeedPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-1">
+              <Link
+                to="/daily-tasks"
+                className="col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] min-h-[40px]"
+              >
+                <ListChecks className="w-3.5 h-3.5" />
+                <span>{t('dailyTasks.earnXpCta')}</span>
+              </Link>
               <Link
                 to="/group-chat"
                 className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0B5D46]/10 text-[#0B5D46] text-xs font-medium hover:bg-[#0B5D46]/15"

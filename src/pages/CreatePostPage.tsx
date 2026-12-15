@@ -402,13 +402,22 @@ export const CreatePostPage: React.FC = () => {
             {t('createPost.minLevelHint')}
           </p>
 
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0B5D46] text-white text-sm font-semibold hover:bg-[#094B38] min-h-[44px]"
-          >
-            {t('createPost.backToFeed')}
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate('/daily-tasks')}
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0B5D46] text-white text-sm font-semibold hover:bg-[#094B38] min-h-[44px]"
+            >
+              {t('dailyTasks.earnXpCta')}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-[#D4DCD7] bg-white text-sm font-semibold text-[#111916] hover:bg-[#F7F8F6] min-h-[44px]"
+            >
+              {t('createPost.backToFeed')}
+            </button>
+          </div>
         </div>
       ) : (
       <form

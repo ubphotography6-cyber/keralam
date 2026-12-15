@@ -193,6 +193,15 @@ service cloud.firestore {
         data.postId is string && isValidId(data.postId);
     }
 
+    function isValidDailyTaskClaim(data) {
+      return data.keys().hasAll(['uid', 'date', 'taskId', 'xpEarned', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'date', 'taskId', 'xpEarned', 'createdAt']) &&
+        data.uid is string && isValidId(data.uid) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.taskId is string && data.taskId.size() >= 1 && data.taskId.size() <= 40 && isValidId(data.taskId) &&
+        data.xpEarned is number && data.xpEarned >= 7 && data.xpEarned <= 10;
+    }
+
     function isValidFollowEdge(data) {
       return data.keys().hasAll(['followerUid', 'targetUid', 'status', 'createdAt']) &&
         data.keys().hasOnly(['followerUid', 'targetUid', 'status', 'createdAt']) &&
@@ -495,6 +504,18 @@ service cloud.firestore {
         allow delete: if isValidId(postId) && (isOwner(uid) || isAdmin());
       }
 
+      // Daily Task Claims Subcollection (Immutable per day + task)
+      match /dailyTaskClaims/{claimId} {
+        allow get, list: if isOwner(uid) || isAdmin();
+        allow create: if isValidId(claimId) && isOwner(uid) && isVerified() && userNotBanned() &&
+          isValidDailyTaskClaim(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          claimId == (incoming().date + '_' + incoming().taskId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(claimId) && isAdmin();
+      }
+
       // Followers Subcollection
       match /followers/{followerUid} {
         allow get: if isValidId(followerUid) && (isOwner(uid) || isOwner(followerUid) || isAdmin());
@@ -690,6 +711,13 @@ service cloud.firestore {
       allow get: if isValidId(chatId) && isSignedIn() && request.auth.uid in existing().participants;
       allow list: if isSignedIn() && request.auth.uid in existing().participants;
       allow create: if isValidId(chatId) && isVerified() && userNotBanned() &&
+        (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.level >= 6
+          )
+        ) &&
         isValidPrivateChat(incoming()) &&
         incoming().chatId == chatId &&
         request.auth.uid in incoming().participants &&
@@ -719,6 +747,18 @@ service cloud.firestore {
         allow create: if isValidId(messageId) && isVerified() && userNotBanned() &&
           isValidChatMessage(incoming()) &&
           (isAdmin() || !chatHasRestrictedNumberOrLink(incoming().text)) &&
+          (
+            isAdmin() ||
+            (
+              'lastMessageSenderId' in get(/databases/$(database)/documents/chats/$(chatId)).data &&
+              get(/databases/$(database)/documents/chats/$(chatId)).data.lastMessageSenderId is string &&
+              get(/databases/$(database)/documents/chats/$(chatId)).data.lastMessageSenderId.size() > 0
+            ) ||
+            (
+              exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.level >= 6
+            )
+          ) &&
           (!('imageUrl' in incoming()) || incoming().imageUrl == '' || isAdmin() ||
             (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.level >= 8)) &&

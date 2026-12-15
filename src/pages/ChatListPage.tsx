@@ -12,9 +12,10 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { Clock, MessageSquare, Search } from 'lucide-react';
+import { Clock, Lock, MessageSquare, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../firebase';
+import { MIN_FIRST_PRIVATE_CHAT_LEVEL } from '../constants/keralaDistricts';
 import { useAuth } from '../context/AuthContext';
 import { MessageTicks, toMillis, type MessageTickStatus } from '../components/MessageTicks';
 import { CircleLoader } from '../components/CircleLoader';
@@ -27,11 +28,15 @@ export const ChatListPage: React.FC = () => {
   const {
     firebaseUser,
     profile,
+    isAdmin,
     blockedUserIds,
     blockedByUserIds,
     unreadGroupChats,
     branding,
   } = useAuth();
+
+  const canInitiateNewPrivateChat =
+    isAdmin || (profile?.level || 1) >= MIN_FIRST_PRIVATE_CHAT_LEVEL;
 
   const [chats, setChats] = useState<PrivateChat[]>([]);
   const [members, setMembers] = useState<UserProfile[]>([]);
@@ -89,6 +94,23 @@ export const ChatListPage: React.FC = () => {
 
     const sorted = [firebaseUser.uid, target.uid].sort();
     const chatId = `${sorted[0]}_${sorted[1]}`;
+    const existingActiveChat = chats.find(
+      (c) => c.id === chatId && Boolean(c.lastMessageSenderId)
+    );
+    if (existingActiveChat) {
+      navigate(`/chats/${chatId}`);
+      return;
+    }
+
+    if (!canInitiateNewPrivateChat) {
+      setErrorMsg(
+        t('chat.firstMessageMinLevelError', {
+          required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
+          current: profile.level || 1,
+        })
+      );
+      return;
+    }
 
     try {
       await setDoc(
@@ -184,23 +206,39 @@ export const ChatListPage: React.FC = () => {
 
         {filteredMembers.length > 0 && (
           <div className="divide-y divide-[#F1F4F2] border-t border-[#F1F4F2]">
-            {filteredMembers.slice(0, 8).map((member) => (
-              <div key={member.uid} className="py-2.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#111916] truncate">{member.name}</p>
-                  <p className="text-xs text-[#5C6963] font-mono-tabular">
-                    ID: {member.numericId}
-                  </p>
+            {filteredMembers.slice(0, 8).map((member) => {
+              const hasActiveChat = chats.some(
+                (c) => c.participants.includes(member.uid) && Boolean(c.lastMessageSenderId)
+              );
+              const isLocked = !canInitiateNewPrivateChat && !hasActiveChat;
+              return (
+                <div key={member.uid} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#111916] truncate">{member.name}</p>
+                    <p className="text-xs text-[#5C6963] font-mono-tabular">
+                      ID: {member.numericId}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => startOrOpenChat(member)}
+                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-medium min-h-[38px] ${
+                      isLocked
+                        ? 'bg-[#F7F8F6] border border-[#E4E8E5] text-[#5C6963]'
+                        : 'bg-[#0B5D46] text-white hover:bg-[#094B38]'
+                    }`}
+                  >
+                    {isLocked && <Lock className="w-3 h-3 text-[#B47B1E]" />}
+                    <span>{t('chat.startChat')}</span>
+                    {isLocked && (
+                      <span className="text-[10px] text-[#B47B1E]">
+                        Lv{MIN_FIRST_PRIVATE_CHAT_LEVEL}
+                      </span>
+                    )}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => startOrOpenChat(member)}
-                  className="px-3.5 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-medium hover:bg-[#094B38] min-h-[38px]"
-                >
-                  {t('chat.startChat')}
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -223,6 +261,7 @@ export const ChatListPage: React.FC = () => {
             {chats.map((chat) => {
               const partnerId = chat.participants.find((id) => id !== firebaseUser?.uid) || '';
               if (blockedUserIds.has(partnerId) || blockedByUserIds.has(partnerId)) return null;
+              if (!chat.lastMessageSenderId && !canInitiateNewPrivateChat) return null;
               const partnerName = chat.participantNames?.[partnerId] || 'Member';
               const unread = chat.unreadCounts?.[firebaseUser?.uid || ''] || 0;
               const sentLastByMe =

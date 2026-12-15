@@ -19,6 +19,7 @@ import {
 import { Clock, Flag, ImagePlus, Lock, Reply, Send, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../firebase';
+import { MIN_FIRST_PRIVATE_CHAT_LEVEL } from '../constants/keralaDistricts';
 import { useAuth } from '../context/AuthContext';
 import { ReportModal } from '../components/ReportModal';
 import { MessageTicks, toMillis, type MessageTickStatus } from '../components/MessageTicks';
@@ -220,6 +221,11 @@ export const PrivateChatRoomPage: React.FC = () => {
   const partnerId = chat?.participants.find((p) => p !== firebaseUser?.uid) || '';
   const isBlocked = blockedUserIds.has(partnerId) || blockedByUserIds.has(partnerId);
   const cannotMessage = isBlocked || partner?.whoCanMessage === 'nobody';
+  const hasConversationStarted = messages.length > 0 || Boolean(chat?.lastMessageSenderId);
+  const canSendInThisChat =
+    isAdmin ||
+    (profile?.level || 1) >= MIN_FIRST_PRIVATE_CHAT_LEVEL ||
+    hasConversationStarted;
 
   useEffect(() => {
     const title = partner?.name || (partnerId ? chat?.participantNames?.[partnerId] : '') || '...';
@@ -287,6 +293,16 @@ export const PrivateChatRoomPage: React.FC = () => {
 
     if (cannotMessage) {
       setErrorMsg(t('chat.messageBlocked'));
+      return;
+    }
+
+    if (!canSendInThisChat) {
+      setErrorMsg(
+        t('chat.firstMessageMinLevelError', {
+          required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
+          current: profile.level || 1,
+        })
+      );
       return;
     }
 
@@ -670,6 +686,16 @@ export const PrivateChatRoomPage: React.FC = () => {
         {errorMsg && <p className="mb-2 text-xs text-[#B91C1C]">{errorMsg}</p>}
         {cannotMessage ? (
           <p className="text-xs text-center text-[#5C6963] py-2">{t('chat.messageBlocked')}</p>
+        ) : !canSendInThisChat ? (
+          <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#FEFCE8] border border-[#FDE68A] text-xs text-[#92400E] text-center">
+            <Lock className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {t('chat.firstMessageLockedNotice', {
+                required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
+                current: profile?.level || 1,
+              })}
+            </span>
+          </div>
         ) : (
           <>
             {replyingTo && (

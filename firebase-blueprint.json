@@ -123,6 +123,19 @@
       },
       "required": ["postId", "savedAt"]
     },
+    "DailyTaskClaim": {
+      "title": "DailyTaskClaim",
+      "description": "Daily task XP claim record for a user (1 claim per taskId per date).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "xpEarned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date", "taskId", "xpEarned", "createdAt"]
+    },
     "FollowEdge": {
       "title": "FollowEdge",
       "description": "Follower or following relationship with approval status.",
@@ -340,6 +353,10 @@
     "/users/{uid}/savedPosts/{postId}": {
       "schema": { "$ref": "#/entities/SavedPost" },
       "description": "Member saved posts."
+    },
+    "/users/{uid}/dailyTaskClaims/{claimId}": {
+      "schema": { "$ref": "#/entities/DailyTaskClaim" },
+      "description": "Daily XP task completions keyed by YYYY-MM-DD_taskId."
     },
     "/users/{uid}/followers/{followerUid}": {
       "schema": { "$ref": "#/entities/FollowEdge" },

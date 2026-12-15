@@ -36,6 +36,7 @@
     "chats": "Chats",
     "groupChat": "Group",
     "create": "Post",
+    "dailyTasks": "Tasks",
     "saved": "Saved",
     "profile": "Profile",
     "settings": "Settings",
@@ -192,7 +193,9 @@
     "autoDeletes24h": "Auto-deletes after 24 hours",
     "groupImageLockedHint": "Group chat image sharing requires Level 8 or Admin permission.",
     "privateImageLockedHint": "Reach Level 8 to send images in private chat.",
-    "cloudinaryNotConfigured": "Cloudinary upload is not configured. Configure Cloudinary credentials to send images."
+    "cloudinaryNotConfigured": "Cloudinary upload is not configured. Configure Cloudinary credentials to send images.",
+    "firstMessageMinLevelError": "Reach Level {{required}} to send the first private message (currently Lv{{current}}). You can still reply to anyone who messages you first and chat in Group Chat.",
+    "firstMessageLockedNotice": "Minimum Level {{required}} is required to send the first private message (your level: Lv{{current}}). Once a member messages you first, you can reply at any level."
   },
   "profile": {
     "userId": "User ID",
@@ -358,5 +361,29 @@
     "groupImageAllowedBadge": "Group Image On",
     "groupImageAllowedMsg": "{{name}} can now share images in group chat.",
     "groupImageRevokedMsg": "Group chat image sharing revoked for {{name}}."
+  },
+  "dailyTasks": {
+    "title": "Daily Tasks",
+    "subtitle": "Open each task link and return to this page to collect 7–10 XP and level up faster.",
+    "completedToday": "Tasks Completed Today",
+    "xpEarnedToday": "XP Earned Today",
+    "openLink": "Open Link",
+    "visitingHint": "Link opened — return to this page to automatically add 7–10 XP.",
+    "claimXp": "Claim XP",
+    "claiming": "Adding XP...",
+    "completed": "Completed",
+    "earnedBadge": "+{{xp}} XP added",
+    "xpRange": "+7–10 XP",
+    "levelProgress": "Level Progress",
+    "maxLevelReached": "Max Level Reached",
+    "xpToNextLevel": "{{xp}} XP needed for Lv{{nextLevel}}",
+    "rewardSuccess": "Task completed! +{{xp}} XP added to your account.",
+    "levelUpSuccess": "Level Up! You earned +{{xp}} XP and reached Lv{{level}} ({{label}}).",
+    "alreadyCompletedToday": "This task is already completed for today.",
+    "allDoneBanner": "All 10 daily tasks completed for today. Come back tomorrow for fresh tasks!",
+    "resetsDaily": "Resets daily at midnight",
+    "goToTasks": "Daily Tasks",
+    "earnXpCta": "Level up via Daily Tasks"
   }
 }
+

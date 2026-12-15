@@ -24,6 +24,7 @@ import {
   Edit3,
   Flag,
   Grid,
+  ListChecks,
   Lock,
   MessageSquare,
   Shield,
@@ -33,7 +34,11 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../firebase';
-import { getCityLabel, getDistrictLabel } from '../constants/keralaDistricts';
+import {
+  MIN_FIRST_PRIVATE_CHAT_LEVEL,
+  getCityLabel,
+  getDistrictLabel,
+} from '../constants/keralaDistricts';
 import { useAuth } from '../context/AuthContext';
 import { isProfileComplete } from '../components/CompleteProfileForm';
 import { ReportModal } from '../components/ReportModal';
@@ -73,6 +78,7 @@ export const ProfilePage: React.FC = () => {
   const [adminBanBusy, setAdminBanBusy] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarFeedback, setAvatarFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [hasExistingPrivateChat, setHasExistingPrivateChat] = useState(false);
 
   const isBlocked = blockedUserIds.has(targetUid);
   const amBlocked = blockedByUserIds.has(targetUid);
@@ -94,7 +100,15 @@ export const ProfilePage: React.FC = () => {
 
         let approvedFollow = isOwn;
         if (!isOwn) {
-          const fSnap = await getDoc(doc(db, 'users', targetUid, 'followers', firebaseUser.uid));
+          const sorted = [firebaseUser.uid, targetUid].sort();
+          const existingChatId = `${sorted[0]}_${sorted[1]}`;
+          const [fSnap, cSnap] = await Promise.all([
+            getDoc(doc(db, 'users', targetUid, 'followers', firebaseUser.uid)),
+            getDoc(doc(db, 'chats', existingChatId)).catch(() => null),
+          ]);
+          setHasExistingPrivateChat(
+            Boolean(cSnap && cSnap.exists() && cSnap.data()?.lastMessageSenderId)
+          );
           if (fSnap.exists()) {
             const st = fSnap.data().status as 'pending' | 'approved';
             setFollowStatus(st);
@@ -256,6 +270,9 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
+  const canInitiateNewPrivateChat =
+    isAdmin || (myProfile?.level || 1) >= MIN_FIRST_PRIVATE_CHAT_LEVEL;
+
   const handleStartChat = async () => {
     if (!firebaseUser || !myProfile || !viewProfile) return;
     if (!isProfileComplete(myProfile)) {
@@ -263,8 +280,26 @@ export const ProfilePage: React.FC = () => {
       return;
     }
     if (isBlocked || amBlocked || viewProfile.whoCanMessage === 'nobody') return;
+
     const sorted = [firebaseUser.uid, viewProfile.uid].sort();
     const chatId = `${sorted[0]}_${sorted[1]}`;
+
+    if (hasExistingPrivateChat) {
+      navigate(`/chats/${chatId}`);
+      return;
+    }
+
+    if (!canInitiateNewPrivateChat) {
+      setAvatarFeedback({
+        type: 'error',
+        text: t('chat.firstMessageMinLevelError', {
+          required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
+          current: myProfile.level || 1,
+        }),
+      });
+      return;
+    }
+
     await setDoc(
       doc(db, 'chats', chatId),
       {
@@ -547,10 +582,28 @@ export const ProfilePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleStartChat}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#D4DCD7] text-xs font-semibold text-[#111916] hover:bg-[#F7F8F6] min-h-[40px]"
+                    title={
+                      !canInitiateNewPrivateChat && !hasExistingPrivateChat
+                        ? t('chat.firstMessageMinLevelError', {
+                            required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
+                            current: myProfile?.level || 1,
+                          })
+                        : undefined
+                    }
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-semibold min-h-[40px] ${
+                      !canInitiateNewPrivateChat && !hasExistingPrivateChat
+                        ? 'border-[#E4E8E5] bg-[#F7F8F6] text-[#5C6963]'
+                        : 'border-[#D4DCD7] text-[#111916] hover:bg-[#F7F8F6]'
+                    }`}
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>{t('chat.startChat')}</span>
+                    {!canInitiateNewPrivateChat && !hasExistingPrivateChat && (
+                      <span className="inline-flex items-center gap-0.5 text-[10px] text-[#B47B1E]">
+                        <Lock className="w-3 h-3" />
+                        Lv{MIN_FIRST_PRIVATE_CHAT_LEVEL}
+                      </span>
+                    )}
                   </button>
                 )}
 
@@ -607,6 +660,42 @@ export const ProfilePage: React.FC = () => {
             )}
           </div>
         </div>
+
+        {/* Own XP Progress & Daily Tasks Shortcut */}
+        {isOwn && (
+          <div className="pt-4 border-t border-[#F1F4F2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#111916]">
+                  {t('profile.xpProgress')} · Lv{levelInfo.level}
+                </span>
+                <span className="font-mono-tabular text-[#5C6963]">
+                  {viewProfile.xp || 0}
+                  {levelInfo.nextLevelXp ? ` / ${levelInfo.nextLevelXp} XP` : ' XP'}
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[#F1F4F2] overflow-hidden">
+                <div
+                  className="h-full bg-[#0B5D46]"
+                  style={{
+                    width: `${
+                      levelInfo.nextLevelXp
+                        ? Math.min(100, ((viewProfile.xp || 0) / levelInfo.nextLevelXp) * 100)
+                        : 100
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
+            <Link
+              to="/daily-tasks"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] whitespace-nowrap shrink-0 min-h-[40px]"
+            >
+              <ListChecks className="w-3.5 h-3.5" />
+              <span>{t('dailyTasks.title')}</span>
+            </Link>
+          </div>
+        )}
 
         {/* Stats Row */}
         <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[#F1F4F2] text-center">

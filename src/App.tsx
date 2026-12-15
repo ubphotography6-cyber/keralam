@@ -13,6 +13,7 @@ import { ChatListPage } from './pages/ChatListPage';
 import { PrivateChatRoomPage } from './pages/PrivateChatRoomPage';
 import { GroupChatPage } from './pages/GroupChatPage';
 import { SavedPostsPage } from './pages/SavedPostsPage';
+import { DailyTasksPage } from './pages/DailyTasksPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AdminPage } from './pages/AdminPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
@@ -88,6 +89,7 @@ const AppRoutes: React.FC = () => {
           }
         />
         <Route path="/saved" element={<SavedPostsPage />} />
+        <Route path="/daily-tasks" element={<DailyTasksPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />

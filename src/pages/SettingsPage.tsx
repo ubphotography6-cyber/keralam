@@ -211,12 +211,20 @@ export const SettingsPage: React.FC = () => {
         )}
       </section>
 
-      {/* PWA Install, Privacy Policy, Logout */}
+      {/* PWA Install, Quick Links, Logout */}
       <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/privacy" className="text-sm font-medium text-[#0B5D46] hover:underline">
-            {t('settings.privacyPolicyLink')}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/daily-tasks" className="text-sm font-medium text-[#0B5D46] hover:underline">
+              {t('dailyTasks.title')}
+            </Link>
+            <Link to="/saved" className="text-sm font-medium text-[#0B5D46] hover:underline">
+              {t('nav.saved')}
+            </Link>
+            <Link to="/privacy" className="text-sm font-medium text-[#0B5D46] hover:underline">
+              {t('settings.privacyPolicyLink')}
+            </Link>
+          </div>
           <PWAInstallButton />
         </div>
 

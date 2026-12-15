@@ -233,3 +233,13 @@ export interface BrandingSettings {
   logoUrl: string;
   logoPublicId?: string;
 }
+
+export interface DailyTaskClaim {
+  id: string;
+  uid: string;
+  date: string;
+  taskId: string;
+  xpEarned: number;
+  createdAt?: Timestamp | Date | null;
+}
+

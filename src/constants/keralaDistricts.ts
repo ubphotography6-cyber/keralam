@@ -40,6 +40,7 @@ export const DEFAULT_CATEGORIES = [
 ];
 
 export const MIN_POST_LEVEL = 10;
+export const MIN_FIRST_PRIVATE_CHAT_LEVEL = 6;
 
 export const DEFAULT_LEVEL_THRESHOLDS = [
   { level: 1, minXp: 0, ml: 'Newcomer', en: 'Newcomer' },

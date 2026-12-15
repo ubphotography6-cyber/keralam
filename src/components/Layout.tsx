@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Bookmark,
   Home,
+  ListChecks,
   Megaphone,
   Menu,
   MessageSquare,
@@ -172,6 +173,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               )}
             </Link>
             <Link
+              to="/daily-tasks"
+              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#0B5D46] ${
+                isActive('/daily-tasks') ? 'text-[#0B5D46] font-semibold' : ''
+              }`}
+            >
+              {t('nav.dailyTasks')}
+            </Link>
+            <Link
               to="/profile"
               className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#0B5D46] ${
                 isActive('/profile') ? 'text-[#0B5D46] font-semibold' : ''
@@ -282,6 +291,19 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                           {unreadGroupChats > 99 ? '99+' : unreadGroupChats}
                         </span>
                       )}
+                    </Link>
+
+                    <Link
+                      to="/daily-tasks"
+                      onClick={() => setGroupMenuOpen(false)}
+                      className={`flex items-center gap-3 px-4 py-2.5 text-sm min-h-[44px] transition-colors ${
+                        isActive('/daily-tasks')
+                          ? 'bg-[#0B5D46]/10 text-[#0B5D46] font-semibold'
+                          : 'text-[#111916] hover:bg-[#F7F8F6]'
+                      }`}
+                    >
+                      <ListChecks className="w-4 h-4 shrink-0" />
+                      <span>{t('dailyTasks.title')}</span>
                     </Link>
 
                     <Link
@@ -424,13 +446,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </Link>
 
             <Link
-              to="/saved"
+              to="/daily-tasks"
               className={`flex flex-col items-center justify-center min-h-[44px] ${
-                isActive('/saved') ? 'text-[#0B5D46]' : 'text-[#5C6963]'
+                isActive('/daily-tasks') ? 'text-[#0B5D46]' : 'text-[#5C6963]'
               }`}
             >
-              <Bookmark className="w-5 h-5" />
-              <span className="text-[10px] font-medium mt-1 truncate max-w-[60px]">{t('nav.saved')}</span>
+              <ListChecks className="w-5 h-5" />
+              <span className="text-[10px] font-medium mt-1 truncate max-w-[60px]">{t('nav.dailyTasks')}</span>
             </Link>
 
             <Link
