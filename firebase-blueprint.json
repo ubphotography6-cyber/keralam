@@ -1,0 +1,425 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public community profile for a Bahrain Malayali member (PII isolated to userPrivate).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "numericId": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^[1-9][0-9]{4}$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "enum": ["Kerala"] },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "gender": { "type": "string", "enum": ["", "male", "female", "other"] },
+        "city": { "type": "string", "maxLength": 80 },
+        "profileCompleted": { "type": "boolean" },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "avatarPublicId": { "type": "string", "maxLength": 200 },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "isPrivate": { "type": "boolean" },
+        "whoCanMessage": { "type": "string", "enum": ["everyone", "nobody"] },
+        "hideOnlineStatus": { "type": "boolean" },
+        "hideContactInfo": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["ml", "en"] },
+        "isBanned": { "type": "boolean" },
+        "banReason": { "type": "string", "maxLength": 300 },
+        "strikes": { "type": "number" },
+        "isMutedInGroup": { "type": "boolean" },
+        "groupMutedUntil": { "type": "number" },
+        "canSendGroupImage": { "type": "boolean" },
+        "lastDailyLogin": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "numericId", "name", "state", "district", "level", "xp", "isPrivate", "whoCanMessage", "language", "isBanned", "strikes", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII & private location for a member (email, phone, district, city).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "district": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Community feed post with unique 6-digit numeric ID and optional Job metadata.",
+      "type": "object",
+      "properties": {
+        "numericId": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[1-9][0-9]{5}$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorNumericId": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "authorLevel": { "type": "number" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "images": { "type": "array" },
+        "isJob": { "type": "boolean" },
+        "jobTitle": { "type": "string", "maxLength": 160 },
+        "jobLocation": { "type": "string", "maxLength": 160 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "contactWhatsapp": { "type": "string", "maxLength": 30 },
+        "linkButtonUrl": { "type": "string", "maxLength": 500 },
+        "linkButtonLabel": { "type": "string", "maxLength": 60 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "removed", "pending"] },
+        "authorIsPrivate": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["numericId", "authorId", "authorName", "categoryId", "district", "title", "description", "isJob", "likesCount", "commentsCount", "status", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a community post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorNumericId": { "type": "string", "maxLength": 5 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "authorLevel": { "type": "number" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "text", "createdAt"]
+    },
+    "Like": {
+      "title": "Like",
+      "description": "Post like marker keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "postId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "postId", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "User bookmarked post reference.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128 },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "savedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Follower or following relationship with approval status.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string", "maxLength": 128 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "targetUid", "status", "createdAt"]
+    },
+    "Block": {
+      "title": "Block",
+      "description": "User block edge.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string", "maxLength": 128 },
+        "blockedId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId", "createdAt"]
+    },
+    "PrivateChat": {
+      "title": "PrivateChat",
+      "description": "Metadata for 1-to-1 private conversation.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "maxLength": 260 },
+        "participants": { "type": "array" },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 },
+        "unreadCounts": { "type": "object" },
+        "lastDeliveredAt": { "type": "object" },
+        "lastReadAt": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "participants", "updatedAt"]
+    },
+    "GroupReceipt": {
+      "title": "GroupReceipt",
+      "description": "Per-member delivery and read timestamps for the Bahrain Malayali group chat.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lastDeliveredAt": { "type": "string", "format": "date-time" },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "lastDeliveredAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Private or group chat message.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "text": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imagePublicId": { "type": "string", "maxLength": 200 },
+        "imageExpiresAt": { "type": "number" },
+        "replyTo": { "type": "object" },
+        "deletedFor": { "type": "array" },
+        "isFlagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "text", "isFlagged", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Community safety report submitted by members.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["post", "comment", "user", "chat_message", "group_message"] },
+        "targetId": { "type": "string", "maxLength": 200 },
+        "targetKey": { "type": "string", "maxLength": 240 },
+        "targetOwnerId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "enum": ["spam", "sexual_content", "scam_illegal", "harassment", "other"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "targetKey", "reason", "status", "createdAt"]
+    },
+    "ModerationLog": {
+      "title": "ModerationLog",
+      "description": "Automated or admin moderation log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "contentType": { "type": "string", "maxLength": 40 },
+        "contentPreview": { "type": "string", "maxLength": 400 },
+        "matchedKeywords": { "type": "array" },
+        "severity": { "type": "string", "enum": ["severe", "strike"] },
+        "actionTaken": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contentType", "severity", "actionTaken", "createdAt"]
+    },
+    "FlaggedChat": {
+      "title": "FlaggedChat",
+      "description": "High-priority flagged message alert for admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "chatType": { "type": "string", "enum": ["private", "group"] },
+        "chatId": { "type": "string", "maxLength": 260 },
+        "messageId": { "type": "string", "maxLength": 128 },
+        "messageText": { "type": "string", "maxLength": 1500 },
+        "matchedKeywords": { "type": "array" },
+        "status": { "type": "string", "enum": ["open", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "chatType", "chatId", "messageId", "messageText", "status", "createdAt"]
+    },
+    "Keyword": {
+      "title": "Keyword",
+      "description": "Admin-editable moderation keyword in Malayalam, Manglish, or English.",
+      "type": "object",
+      "properties": {
+        "phrase": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["sexual_contact", "illegal_deals", "scams", "abuse"] },
+        "language": { "type": "string", "enum": ["ml", "manglish", "en"] },
+        "severity": { "type": "string", "enum": ["severe", "strike"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["phrase", "category", "language", "severity", "active"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Feed post category.",
+      "type": "object",
+      "properties": {
+        "ml": { "type": "string", "maxLength": 60 },
+        "en": { "type": "string", "maxLength": 60 },
+        "isJob": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "order": { "type": "number" }
+      },
+      "required": ["ml", "en", "isJob", "active", "order"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Admin community-wide announcement banner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 600 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "active", "createdBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification for a member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "body", "read", "createdAt"]
+    },
+    "Counter": {
+      "title": "Counter",
+      "description": "Monotonic numeric ID sequence counter.",
+      "type": "object",
+      "properties": {
+        "nextId": { "type": "number" }
+      },
+      "required": ["nextId"]
+    },
+    "BrandingSettings": {
+      "title": "BrandingSettings",
+      "description": "Public site branding configuration (site name and app logo).",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "logoUrl": { "type": "string", "minLength": 1, "maxLength": 150000 },
+        "logoPublicId": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "logoUrl"]
+    },
+    "AppInstall": {
+      "title": "AppInstall",
+      "description": "Unique PWA installation record per device for admin analytics.",
+      "type": "object",
+      "properties": {
+        "installId": { "type": "string", "minLength": 8, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "source": { "type": "string", "enum": ["appinstalled", "standalone"] },
+        "platform": { "type": "string", "maxLength": 40 },
+        "installedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["installId", "uid", "source", "platform", "installedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public community profiles."
+    },
+    "/userPrivate/{uid}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII isolated from public reads."
+    },
+    "/users/{uid}/savedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "Member saved posts."
+    },
+    "/users/{uid}/followers/{followerUid}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Follower records and pending requests."
+    },
+    "/users/{uid}/following/{targetUid}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Following records."
+    },
+    "/users/{uid}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Community feed posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Post comments."
+    },
+    "/posts/{postId}/likes/{uid}": {
+      "schema": { "$ref": "#/entities/Like" },
+      "description": "Post likes."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/Block" },
+      "description": "Block edges."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/PrivateChat" },
+      "description": "1-to-1 private chat rooms."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private chat messages."
+    },
+    "/groupChat/main/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Public Bahrain Malayali group chat messages."
+    },
+    "/groupChat/main/receipts/{uid}": {
+      "schema": { "$ref": "#/entities/GroupReceipt" },
+      "description": "Per-user delivery and read receipt timestamps for group chat."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Content and user safety reports."
+    },
+    "/moderationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ModerationLog" },
+      "description": "Moderation audit log."
+    },
+    "/flaggedChats/{flagId}": {
+      "schema": { "$ref": "#/entities/FlaggedChat" },
+      "description": "Flagged chat alerts for admins."
+    },
+    "/keywords/{keywordId}": {
+      "schema": { "$ref": "#/entities/Keyword" },
+      "description": "Moderation keyword list."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Feed post categories."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Community announcements."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/Counter" },
+      "description": "Atomic sequence counters for 5-digit user IDs and 6-digit post IDs."
+    },
+    "/settings/branding": {
+      "schema": { "$ref": "#/entities/BrandingSettings" },
+      "description": "Admin-managed site name and logo URL."
+    },
+    "/appInstalls/{installId}": {
+      "schema": { "$ref": "#/entities/AppInstall" },
+      "description": "Unique PWA device install records counted in Admin Panel."
+    }
+  }
+}

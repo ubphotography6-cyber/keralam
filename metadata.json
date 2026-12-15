@@ -1,0 +1,6 @@
+{
+  "name": "Bahrain Malayali",
+  "description": "Community platform for Malayalis in Bahrain.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
