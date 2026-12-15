@@ -322,10 +322,12 @@ export const ProfilePage: React.FC = () => {
     setUploadingAvatar(true);
     try {
       const previousPublicId = viewProfile?.avatarPublicId || myProfile?.avatarPublicId || '';
+      const previousUrl = viewProfile?.avatarUrl || myProfile?.avatarUrl || '';
       const result = await replaceProfileAvatar({
         file,
         uid: firebaseUser.uid,
         previousPublicId,
+        previousUrl,
       });
 
       await updateDoc(doc(db, 'users', firebaseUser.uid), {
@@ -340,10 +342,13 @@ export const ProfilePage: React.FC = () => {
           : prev
       );
 
-      if (previousPublicId && !result.oldDeleted) {
+      if ((previousPublicId || previousUrl.includes('res.cloudinary.com/')) && !result.oldDeleted) {
         setAvatarFeedback({ type: 'success', text: t('profile.oldPhotoDeleteFailed') });
       } else {
-        setAvatarFeedback({ type: 'success', text: t('profile.photoUpdated') });
+        setAvatarFeedback({
+          type: 'success',
+          text: `${t('profile.photoUpdated')} (${result.sizeKB} KB · ≤ 90 KB)`,
+        });
       }
 
       await refreshProfile();

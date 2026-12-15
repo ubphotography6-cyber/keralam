@@ -269,10 +269,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             !rawSiteName || rawSiteName.toLowerCase() === 'bahrain malayali'
               ? DEFAULT_SITE_NAME
               : rawSiteName;
+          const rawLogoUrl = String(data.logoUrl || '').trim();
+          const rawUpdatedAt = (data as { updatedAt?: { toMillis?: () => number } }).updatedAt;
+          const updatedAtMs =
+            rawUpdatedAt && typeof rawUpdatedAt.toMillis === 'function' ? rawUpdatedAt.toMillis() : 0;
+          const logoRolloutMs = Date.parse('2026-12-15T06:14:30Z');
+          const useNewDefaultLogo =
+            !rawLogoUrl ||
+            rawLogoUrl.includes('Gemini_Generated_Image_ajigiuajigiuajig_ba535630') ||
+            (updatedAtMs > 0 && updatedAtMs < logoRolloutMs);
           setBranding({
             siteName: resolvedSiteName,
-            logoUrl: String(data.logoUrl || '').trim() || DEFAULT_SITE_LOGO,
-            logoPublicId: data.logoPublicId ? String(data.logoPublicId) : undefined,
+            logoUrl: useNewDefaultLogo ? DEFAULT_SITE_LOGO : rawLogoUrl,
+            logoPublicId: useNewDefaultLogo
+              ? undefined
+              : data.logoPublicId
+                ? String(data.logoPublicId)
+                : undefined,
           });
         } else {
           setBranding({ siteName: DEFAULT_SITE_NAME, logoUrl: DEFAULT_SITE_LOGO });

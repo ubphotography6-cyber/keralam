@@ -11,7 +11,7 @@ export const KERALA_STATE = {
 } as const;
 
 export const DEFAULT_SITE_NAME = 'Keralam';
-export const DEFAULT_SITE_LOGO = '/assets/aistudio/Gemini_Generated_Image_ajigiuajigiuajig_ba535630.jpeg';
+export const DEFAULT_SITE_LOGO = '/assets/aistudio/png_9564fad5.png';
 
 export const KERALA_DISTRICTS: KeralaDistrict[] = [
   { id: 'thiruvananthapuram', ml: 'Thiruvananthapuram', en: 'Thiruvananthapuram' },

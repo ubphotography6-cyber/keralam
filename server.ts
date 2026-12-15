@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
@@ -441,33 +442,44 @@ async function startServer() {
         return;
       }
 
-      const rawPublicId = req.body?.publicId;
-      if (typeof rawPublicId !== 'string') {
-        res.status(400).json({ error: 'publicId is required.' });
+      const rawPublicId = typeof req.body?.publicId === 'string' ? req.body.publicId.trim() : '';
+      const rawKeepPublicId =
+        typeof req.body?.keepPublicId === 'string' ? req.body.keepPublicId.trim() : '';
+
+      if (!rawPublicId && !rawKeepPublicId) {
+        res.status(400).json({ error: 'publicId or keepPublicId is required.' });
         return;
       }
 
-      const publicId = rawPublicId.trim();
-      if (
-        !publicId ||
-        publicId.length > 200 ||
-        publicId.includes('..') ||
-        !/^[a-zA-Z0-9_/-]+$/.test(publicId)
-      ) {
+      const isValidPublicId = (id: string) =>
+        Boolean(id && id.length <= 200 && !id.includes('..') && /^[a-zA-Z0-9_/-]+$/.test(id));
+
+      if (rawPublicId && !isValidPublicId(rawPublicId)) {
         res.status(400).json({ error: 'Invalid publicId format.' });
         return;
       }
-
-      const ownsByUidPrefix = publicId.startsWith(`bahrain_malayali/avatars/${user.uid}/`);
-      let ownsByProfileDoc = false;
-      if (!ownsByUidPrefix) {
-        const savedPublicId = await getUserAvatarPublicIdFromFirestore(user.uid, idToken);
-        ownsByProfileDoc = Boolean(savedPublicId && savedPublicId === publicId);
+      if (rawKeepPublicId && !isValidPublicId(rawKeepPublicId)) {
+        res.status(400).json({ error: 'Invalid keepPublicId format.' });
+        return;
       }
 
-      if (!ownsByUidPrefix && !ownsByProfileDoc) {
-        res.status(403).json({ error: 'You do not have permission to delete this image.' });
+      const avatarFolderPrefix = `bahrain_malayali/avatars/${user.uid}/`;
+      if (rawKeepPublicId && !rawKeepPublicId.startsWith(avatarFolderPrefix)) {
+        res.status(403).json({ error: 'Invalid keepPublicId ownership.' });
         return;
+      }
+
+      if (rawPublicId) {
+        const ownsByUidPrefix = rawPublicId.startsWith(avatarFolderPrefix);
+        let ownsByProfileDoc = false;
+        if (!ownsByUidPrefix) {
+          const savedPublicId = await getUserAvatarPublicIdFromFirestore(user.uid, idToken);
+          ownsByProfileDoc = Boolean(savedPublicId && savedPublicId === rawPublicId);
+        }
+        if (!ownsByUidPrefix && !ownsByProfileDoc) {
+          res.status(403).json({ error: 'You do not have permission to delete this image.' });
+          return;
+        }
       }
 
       const config = getCloudinaryServerConfig();
@@ -479,12 +491,51 @@ async function startServer() {
         return;
       }
 
-      const outcome = await destroyCloudinaryImage(publicId, config);
-      if (!outcome.ok) {
-        res.status(502).json({ deleted: false, reason: outcome.reason || 'CLOUDINARY_DESTROY_FAILED' });
-        return;
+      let deleted = false;
+      let lastResult = 'none';
+      if (rawPublicId && rawPublicId !== rawKeepPublicId) {
+        const outcome = await destroyCloudinaryImage(rawPublicId, config);
+        if (!outcome.ok) {
+          res.status(502).json({ deleted: false, reason: outcome.reason || 'CLOUDINARY_DESTROY_FAILED' });
+          return;
+        }
+        deleted = outcome.deleted;
+        lastResult = outcome.result;
       }
-      res.json({ deleted: outcome.deleted, result: outcome.result });
+
+      // Also prune any leftover older avatar images in the user's Cloudinary avatar folder
+      let prunedCount = 0;
+      if (rawKeepPublicId) {
+        try {
+          const authHeader = `Basic ${Buffer.from(`${config.apiKey}:${config.apiSecret}`).toString('base64')}`;
+          const listUrl = `https://api.cloudinary.com/v1_1/${encodeURIComponent(
+            config.cloudName
+          )}/resources/image/upload?prefix=${encodeURIComponent(avatarFolderPrefix)}&max_results=50`;
+          const listRes = await fetch(listUrl, { headers: { Authorization: authHeader } });
+          if (listRes.ok) {
+            const listData = (await listRes.json()) as {
+              resources?: Array<{ public_id?: string }>;
+            };
+            for (const item of listData.resources || []) {
+              const itemId = typeof item.public_id === 'string' ? item.public_id : '';
+              if (itemId && itemId !== rawKeepPublicId && itemId !== rawPublicId) {
+                const pruneRes = await destroyCloudinaryImage(itemId, config);
+                if (pruneRes.deleted) {
+                  prunedCount += 1;
+                }
+              }
+            }
+          }
+          if (!rawPublicId) {
+            deleted = true;
+            lastResult = prunedCount > 0 ? 'pruned' : 'ok';
+          }
+        } catch {
+          // Non-blocking fallback if Admin listing fails
+        }
+      }
+
+      res.json({ deleted, prunedCount, result: lastResult });
     }
   );
 
@@ -554,6 +605,8 @@ async function startServer() {
     res.status(404).json({ error: 'API route not found.' });
   });
 
+  const httpServer = http.createServer(app);
+
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
@@ -563,14 +616,18 @@ async function startServer() {
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   }
 
   const port = Number(process.env.PORT) || 3000;
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${port}`);
     setTimeout(() => {
       void cleanupExpiredCloudinaryChatImages();

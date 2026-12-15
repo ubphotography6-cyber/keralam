@@ -13,6 +13,7 @@ import { ScrollableSelect } from '../components/ScrollableSelect';
 import { CircleLoader } from '../components/CircleLoader';
 import {
   deleteAvatarFromCloudinary,
+  extractCloudinaryPublicIdFromUrl,
   replaceProfileAvatar,
 } from '../utils/cloudinary';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
@@ -77,10 +78,12 @@ export const EditProfilePage: React.FC = () => {
     setUploadingAvatar(true);
     try {
       const previousPublicId = avatarPublicId || profile?.avatarPublicId || '';
+      const previousUrl = avatarUrl || profile?.avatarUrl || '';
       const result = await replaceProfileAvatar({
         file,
         uid: firebaseUser.uid,
         previousPublicId,
+        previousUrl,
       });
 
       await updateDoc(doc(db, 'users', firebaseUser.uid), {
@@ -93,10 +96,10 @@ export const EditProfilePage: React.FC = () => {
       setAvatarPublicId(result.public_id);
       setCompressedLabel(`${result.sizeKB} KB`);
 
-      if (previousPublicId && !result.oldDeleted) {
+      if ((previousPublicId || previousUrl.includes('res.cloudinary.com/')) && !result.oldDeleted) {
         setPhotoStatusMsg(t('profile.oldPhotoDeleteFailed'));
       } else {
-        setPhotoStatusMsg(t('profile.photoUpdated'));
+        setPhotoStatusMsg(`${t('profile.photoUpdated')} (${result.sizeKB} KB)`);
       }
 
       await refreshProfile();
@@ -118,7 +121,10 @@ export const EditProfilePage: React.FC = () => {
     setPhotoStatusMsg(null);
     setUploadingAvatar(true);
     try {
-      const previousPublicId = avatarPublicId || profile?.avatarPublicId || '';
+      const previousPublicId =
+        avatarPublicId ||
+        profile?.avatarPublicId ||
+        extractCloudinaryPublicIdFromUrl(avatarUrl || profile?.avatarUrl);
       if (previousPublicId) {
         await deleteAvatarFromCloudinary(previousPublicId);
       }

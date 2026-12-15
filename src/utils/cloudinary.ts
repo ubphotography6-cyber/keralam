@@ -167,11 +167,32 @@ export async function uploadImageToCloudinary(
   };
 }
 
+export function extractCloudinaryPublicIdFromUrl(rawUrl?: string | null): string {
+  const url = (rawUrl || '').trim();
+  if (!url || !url.includes('res.cloudinary.com/')) return '';
+  try {
+    const parsed = new URL(url);
+    const marker = '/image/upload/';
+    const idx = parsed.pathname.indexOf(marker);
+    if (idx === -1) return '';
+    let rest = parsed.pathname.slice(idx + marker.length);
+    // Strip optional version segment (e.g. v1700000000/)
+    rest = rest.replace(/^v\d+\//, '');
+    // Strip file extension
+    rest = rest.replace(/\.[^/.]+$/, '');
+    return /^[a-zA-Z0-9_/-]+$/.test(rest) ? rest : '';
+  } catch {
+    return '';
+  }
+}
+
 export async function deleteAvatarFromCloudinary(
-  publicId?: string | null
+  publicId?: string | null,
+  keepPublicId?: string | null
 ): Promise<{ deleted: boolean; reason?: string }> {
   const cleanId = (publicId || '').trim();
-  if (!cleanId) return { deleted: false };
+  const cleanKeepId = (keepPublicId || '').trim();
+  if (!cleanId && !cleanKeepId) return { deleted: false };
 
   const user = auth.currentUser;
   if (!user) return { deleted: false, reason: 'UNAUTHENTICATED' };
@@ -184,7 +205,10 @@ export async function deleteAvatarFromCloudinary(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${idToken}`,
       },
-      body: JSON.stringify({ publicId: cleanId }),
+      body: JSON.stringify({
+        ...(cleanId ? { publicId: cleanId } : {}),
+        ...(cleanKeepId ? { keepPublicId: cleanKeepId } : {}),
+      }),
     });
     const data = (await res.json().catch(() => ({}))) as {
       deleted?: boolean;
@@ -203,8 +227,18 @@ export async function replaceProfileAvatar(options: {
   file: File;
   uid: string;
   previousPublicId?: string | null;
+  previousUrl?: string | null;
 }): Promise<PostImage & { sizeKB: number; oldDeleted: boolean; deleteReason?: string }> {
-  const compressed = await compressImageUnder90KB(options.file, { maxDimension: 512 });
+  const maxBytes = 90 * 1024;
+  const compressed = await compressImageUnder90KB(options.file, {
+    maxDimension: 512,
+    maxBytes,
+  });
+  if (compressed.blob.size > maxBytes) {
+    URL.revokeObjectURL(compressed.previewUrl);
+    throw new Error('AVATAR_TOO_LARGE');
+  }
+
   let uploaded: PostImage;
   try {
     uploaded = await uploadImageToCloudinary(
@@ -217,11 +251,18 @@ export async function replaceProfileAvatar(options: {
 
   let oldDeleted = true;
   let deleteReason: string | undefined;
-  const prevId = (options.previousPublicId || '').trim();
-  if (prevId && prevId !== uploaded.public_id) {
-    const delRes = await deleteAvatarFromCloudinary(prevId);
-    oldDeleted = delRes.deleted;
-    deleteReason = delRes.reason;
+  const prevId =
+    (options.previousPublicId || '').trim() ||
+    extractCloudinaryPublicIdFromUrl(options.previousUrl);
+  if ((prevId && prevId !== uploaded.public_id) || uploaded.public_id) {
+    const delRes = await deleteAvatarFromCloudinary(
+      prevId && prevId !== uploaded.public_id ? prevId : undefined,
+      uploaded.public_id
+    );
+    if (prevId && prevId !== uploaded.public_id) {
+      oldDeleted = delRes.deleted;
+      deleteReason = delRes.reason;
+    }
   }
 
   return {

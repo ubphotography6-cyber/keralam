@@ -72,6 +72,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
         file,
         uid: firebaseUser.uid,
         previousPublicId: profile.avatarPublicId || '',
+        previousUrl: profile.avatarUrl || '',
       });
       await updateDoc(doc(db, 'users', firebaseUser.uid), {
         avatarUrl: result.secure_url,
