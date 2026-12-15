@@ -383,7 +383,23 @@
     "allDoneBanner": "All 10 daily tasks completed for today. Come back tomorrow for fresh tasks!",
     "resetsDaily": "Resets daily at midnight",
     "goToTasks": "Daily Tasks",
-    "earnXpCta": "Level up via Daily Tasks"
+    "earnXpCta": "Level up via Daily Tasks",
+    "videoAdBadge": "Video Ad Task",
+    "watchVideoAd": "Watch Video Ad",
+    "vastSponsorLabel": "Sponsored video ad",
+    "vastLoading": "Loading video ad...",
+    "vastNoFillError": "No video ad is available right now (empty ad fill). Please try again shortly.",
+    "vastNetworkError": "Could not load the video ad due to network or CORS restrictions. Please try again.",
+    "vastUnsupportedError": "This ad response did not include a browser-playable video file.",
+    "vastPlaybackError": "Unable to play this video ad in your browser. Please retry.",
+    "vastGenericError": "Video ad could not be loaded right now.",
+    "vastUnavailableTitle": "Video Ad Unavailable",
+    "vastRetry": "Retry",
+    "vastTapToPlay": "Tap to Play Video Ad",
+    "vastRemainingSeconds": "{{seconds}}s remaining",
+    "vastWatchFullNotice": "Playing ad...",
+    "vastNoSkipHint": "Watch the full video ad to automatically earn 7–10 XP.",
+    "vastVisitSponsor": "Visit Sponsor"
   }
 }
 

@@ -1,7 +1,9 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import http from 'node:http';
+import net from 'node:net';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
@@ -343,6 +345,61 @@ async function cleanupExpiredCloudinaryChatImages(): Promise<void> {
   }
 }
 
+function isPrivateIpAddress(ip: string): boolean {
+  const normalized = ip.toLowerCase();
+  if (net.isIPv4(normalized)) {
+    const parts = normalized.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n))) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    return false;
+  }
+  if (net.isIPv6(normalized)) {
+    if (
+      normalized === '::' ||
+      normalized === '::1' ||
+      normalized.startsWith('fc') ||
+      normalized.startsWith('fd') ||
+      normalized.startsWith('fe80') ||
+      normalized.startsWith('::ffff:')
+    ) {
+      return true;
+    }
+    return false;
+  }
+  return true;
+}
+
+async function assertSafePublicVastUrl(rawUrl: string): Promise<URL> {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('INVALID_PROTOCOL');
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    !host ||
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    throw new Error('DISALLOWED_HOST');
+  }
+  if (net.isIP(host)) {
+    if (isPrivateIpAddress(host)) throw new Error('PRIVATE_IP');
+    return parsed;
+  }
+  const resolved = await dns.lookup(host, { all: true });
+  if (!resolved.length || resolved.some((entry) => isPrivateIpAddress(entry.address))) {
+    throw new Error('PRIVATE_IP');
+  }
+  return parsed;
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', true);
@@ -598,6 +655,67 @@ async function startServer() {
         return;
       }
       res.json({ deleted: outcome.deleted, result: outcome.result });
+    }
+  );
+
+  app.post(
+    '/api/vast/fetch',
+    requireFirebaseAuth,
+    async (req: AuthenticatedRequest, res: Response) => {
+      const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+      if (!rawUrl || rawUrl.length > 2000) {
+        res.status(400).json({ ok: false, error: 'Valid VAST URL is required.' });
+        return;
+      }
+
+      let safeUrl: URL;
+      try {
+        safeUrl = await assertSafePublicVastUrl(rawUrl);
+      } catch {
+        res.status(400).json({ ok: false, error: 'Disallowed or invalid VAST URL.' });
+        return;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10_000);
+      try {
+        const userAgent =
+          typeof req.headers['user-agent'] === 'string' && req.headers['user-agent']
+            ? req.headers['user-agent']
+            : 'Mozilla/5.0 (compatible; KeralamApp/1.0)';
+        const acceptLang =
+          typeof req.headers['accept-language'] === 'string' && req.headers['accept-language']
+            ? req.headers['accept-language']
+            : 'en-US,en;q=0.9';
+
+        const upstream = await fetch(safeUrl.toString(), {
+          method: 'GET',
+          headers: {
+            Accept: 'application/xml, text/xml, application/vast+xml, */*;q=0.8',
+            'User-Agent': userAgent,
+            'Accept-Language': acceptLang,
+          },
+          redirect: 'follow',
+          signal: controller.signal,
+        });
+
+        const xml = await upstream.text();
+        if (xml.length > 1_000_000) {
+          res.status(502).json({ ok: false, error: 'VAST response too large.' });
+          return;
+        }
+
+        res.json({
+          ok: upstream.ok,
+          status: upstream.status,
+          xml,
+          finalUrl: upstream.url || safeUrl.toString(),
+        });
+      } catch {
+        res.status(502).json({ ok: false, error: 'Unable to fetch VAST ad tag.' });
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
   );
 

@@ -14,19 +14,23 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  PlayCircle,
   Sparkles,
   TrendingUp,
+  Video,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../firebase';
 import {
   DAILY_TASKS,
+  DAILY_TASK_VAST_TAG_URL,
   getLocalDateKey,
   rollDailyTaskXp,
   type DailyTaskItem,
 } from '../constants/dailyTasks';
 import { useAuth } from '../context/AuthContext';
 import { CircleLoader } from '../components/CircleLoader';
+import { VastVideoAdModal } from '../components/VastVideoAdModal';
 import { calculateLevelFromXp } from '../utils/moderation';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
 import type { DailyTaskClaim } from '../types';
@@ -49,6 +53,7 @@ export const DailyTasksPage: React.FC = () => {
   const [pendingVisit, setPendingVisit] = useState<PendingVisitState | null>(null);
   const [manualClaimReadyTaskId, setManualClaimReadyTaskId] = useState<string | null>(null);
   const [claimingTaskId, setClaimingTaskId] = useState<string | null>(null);
+  const [activeVideoTask, setActiveVideoTask] = useState<DailyTaskItem | null>(null);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'info' | 'error';
     text: string;
@@ -390,6 +395,21 @@ export const DailyTasksPage: React.FC = () => {
     }, 2000);
   };
 
+  const getIdToken = useCallback(async () => {
+    if (!firebaseUser) return null;
+    try {
+      return await firebaseUser.getIdToken();
+    } catch {
+      return null;
+    }
+  }, [firebaseUser]);
+
+  const handleOpenVideoAdTask = (task: DailyTaskItem) => {
+    if (!firebaseUser || claimsByTaskId[task.id] || claimingTaskId === task.id) return;
+    setFeedback(null);
+    setActiveVideoTask(task);
+  };
+
   const completedCount = useMemo(() => {
     return DAILY_TASKS.filter((task) => Boolean(claimsByTaskId[task.id])).length;
   }, [claimsByTaskId]);
@@ -532,7 +552,8 @@ export const DailyTasksPage: React.FC = () => {
           {DAILY_TASKS.map((task) => {
             const claim = claimsByTaskId[task.id];
             const isCompleted = Boolean(claim);
-            const isVisiting = pendingVisit?.taskId === task.id;
+            const isVideoTask = task.taskType === 'video_ad';
+            const isVisiting = !isVideoTask && pendingVisit?.taskId === task.id;
             const isClaiming = claimingTaskId === task.id;
             const showManualClaim = isVisiting && manualClaimReadyTaskId === task.id && !isClaiming;
 
@@ -549,14 +570,18 @@ export const DailyTasksPage: React.FC = () => {
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs text-[#5C6963]">
-                    <span className="font-mono-tabular font-semibold text-[#111916]">
-                      {task.order}
-                    </span>
-                    <span
-                      className={`font-mono-tabular font-semibold ${
-                        isCompleted ? 'text-[#0B5D46]' : 'text-[#0B5D46]'
-                      }`}
-                    >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono-tabular font-semibold text-[#111916]">
+                        {task.order}
+                      </span>
+                      {isVideoTask && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0B5D46]/10 text-[#0B5D46] text-[11px] font-semibold whitespace-nowrap">
+                          <Video className="w-3 h-3 shrink-0" />
+                          <span>{t('dailyTasks.videoAdBadge')}</span>
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-mono-tabular font-semibold text-[#0B5D46] shrink-0">
                       {isCompleted
                         ? t('dailyTasks.earnedBadge', { xp: claim.xpEarned })
                         : t('dailyTasks.xpRange')}
@@ -578,6 +603,20 @@ export const DailyTasksPage: React.FC = () => {
                       <CircleLoader size="xs" />
                       <span>{t('dailyTasks.claiming')}</span>
                     </div>
+                  ) : isVideoTask ? (
+                    <>
+                      <span className="text-xs text-[#5C6963] truncate">
+                        {t('dailyTasks.vastSponsorLabel')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenVideoAdTask(task)}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                      >
+                        <PlayCircle className="w-4 h-4 shrink-0" />
+                        <span>{t('dailyTasks.watchVideoAd')}</span>
+                      </button>
+                    </>
                   ) : isVisiting ? (
                     <div className="w-full flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-medium text-[#0B5D46]">
@@ -616,6 +655,15 @@ export const DailyTasksPage: React.FC = () => {
           })}
         </div>
       )}
+
+      <VastVideoAdModal
+        isOpen={Boolean(activeVideoTask)}
+        task={activeVideoTask}
+        vastTagUrl={activeVideoTask?.vastTagUrl || DAILY_TASK_VAST_TAG_URL}
+        getIdToken={getIdToken}
+        onCompleted={claimTaskXp}
+        onClose={() => setActiveVideoTask(null)}
+      />
     </div>
   );
 };
