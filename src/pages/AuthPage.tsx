@@ -9,6 +9,12 @@ import { KERALA_DISTRICTS, getCitiesForDistrict } from '../constants/keralaDistr
 import { useAuth } from '../context/AuthContext';
 import { allocateUniqueUserId } from '../utils/idGenerator';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
+import {
+  MIN_SITE_AGE,
+  calculateAgeFromDob,
+  getMaxDobFor18Plus,
+  getMinDob,
+} from '../utils/age';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { CircleLoader } from '../components/CircleLoader';
 
@@ -19,6 +25,7 @@ export const AuthPage: React.FC = () => {
   const [name, setName] = useState('');
   const [district, setDistrict] = useState(KERALA_DISTRICTS[6].id);
   const [gender, setGender] = useState<'male' | 'female' | 'other' | ''>('');
+  const [dob, setDob] = useState('');
   const [cityChoice, setCityChoice] = useState('');
   const [customCity, setCustomCity] = useState('');
   const [loading, setLoading] = useState(false);
@@ -126,8 +133,17 @@ export const AuthPage: React.FC = () => {
       setErrorMsg(t('auth.namePlaceholder'));
       return;
     }
-    if (!gender || !district || !resolvedCity) {
-      setErrorMsg(t('auth.completeProfileRequiredError'));
+    if (!gender || !dob || !district || !resolvedCity) {
+      setErrorMsg('Please select your gender, date of birth, district, and city.');
+      return;
+    }
+    const computedAge = calculateAgeFromDob(dob);
+    if (computedAge === null) {
+      setErrorMsg('Please enter a valid date of birth.');
+      return;
+    }
+    if (computedAge < MIN_SITE_AGE) {
+      setErrorMsg('Only users aged 18 and above are allowed to use this site.');
       return;
     }
     const safePhoto =
@@ -145,6 +161,7 @@ export const AuthPage: React.FC = () => {
         district: 'private',
         city: '',
         gender,
+        age: computedAge,
         profileCompleted: true,
         bio: '',
         avatarUrl: safePhoto,
@@ -173,6 +190,7 @@ export const AuthPage: React.FC = () => {
         phone: '',
         district,
         city: resolvedCity,
+        dob: dob.trim(),
         updatedAt: serverTimestamp(),
       });
       await batch.commit();
@@ -261,7 +279,7 @@ export const AuthPage: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-[#18221E] mb-1.5">
-                  {t('profile.gender')}
+                  {t('profile.gender')} <span className="text-[#B91C1C]">*</span>
                 </label>
                 <select
                   required
@@ -274,6 +292,34 @@ export const AuthPage: React.FC = () => {
                   <option value="female">{t('profile.female')}</option>
                   <option value="other">{t('profile.otherGender')}</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+                  Date of Birth <span className="text-[#B91C1C]">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  min={getMinDob()}
+                  max={getMaxDobFor18Plus()}
+                  value={dob}
+                  onChange={(e) => setDob(e.target.value)}
+                  className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
+                />
+                {dob && (() => {
+                  const calculated = calculateAgeFromDob(dob);
+                  if (calculated === null) return null;
+                  return calculated < MIN_SITE_AGE ? (
+                    <p className="mt-1 text-[11px] font-semibold text-[#B91C1C]">
+                      Only users aged 18+ are permitted on this site.
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-[11px] text-[#0B5345] font-medium">
+                      Age: {calculated} years (18+ verified)
+                    </p>
+                  );
+                })()}
               </div>
 
               <div>

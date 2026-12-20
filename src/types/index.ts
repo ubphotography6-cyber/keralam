@@ -15,6 +15,7 @@ export interface UserProfile {
   district: string;
   city?: string;
   gender?: 'male' | 'female' | 'other' | '';
+  age?: number | null;
   profileCompleted?: boolean;
   bio?: string;
   avatarUrl?: string;
@@ -48,6 +49,10 @@ export interface UserPrivate {
   phone?: string;
   district?: string;
   city?: string;
+  dob?: string;
+  discoverGender?: 'all' | 'male' | 'female' | 'other';
+  discoverMinAge?: number;
+  discoverMaxAge?: number;
   updatedAt?: Timestamp | Date | null;
 }
 

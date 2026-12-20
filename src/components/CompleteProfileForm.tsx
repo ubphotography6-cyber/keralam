@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
+import React, { useEffect, useMemo, useState } from 'react';
+import { doc, getDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { AlertCircle, Camera, CheckCircle2, Lock, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../firebase';
@@ -12,12 +12,23 @@ import { useAuth } from '../context/AuthContext';
 import { ScrollableSelect } from './ScrollableSelect';
 import { CircleLoader } from './CircleLoader';
 import { replaceProfileAvatar } from '../utils/cloudinary';
+import {
+  MIN_SITE_AGE,
+  calculateAgeFromDob,
+  getMaxDobFor18Plus,
+  getMinDob,
+} from '../utils/age';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
 import type { UserProfile } from '../types';
 
 export function isProfileComplete(profile: UserProfile | null | undefined): boolean {
   if (!profile) return false;
-  return Boolean(profile.profileCompleted);
+  return Boolean(
+    profile.profileCompleted &&
+      profile.gender &&
+      typeof profile.age === 'number' &&
+      profile.age >= MIN_SITE_AGE
+  );
 }
 
 interface CompleteProfileFormProps {
@@ -36,7 +47,32 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
 
   const [name, setName] = useState(profile?.name || firebaseUser?.displayName || '');
   const [gender, setGender] = useState<'male' | 'female' | 'other' | ''>(profile?.gender || '');
+  const [dob, setDob] = useState<string>('');
   const [district, setDistrict] = useState<string>(initialDistrict);
+
+  useEffect(() => {
+    if (!firebaseUser) return;
+    getDoc(doc(db, 'userPrivate', firebaseUser.uid))
+      .then((snap) => {
+        if (!snap.exists()) return;
+        const priv = snap.data();
+        if (typeof priv.dob === 'string' && priv.dob) {
+          setDob(priv.dob);
+        }
+        if (priv.district && !district) {
+          const d = String(priv.district);
+          setDistrict(d);
+          const c = String(priv.city || '');
+          if (c) {
+            const known = getCitiesForDistrict(d).some((item) => item.id === c);
+            setCityChoice(known ? c : '__other__');
+            setCustomCity(known ? '' : c);
+          }
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firebaseUser]);
 
   const citiesForSelectedDistrict = useMemo(
     () => (district ? getCitiesForDistrict(district) : []),
@@ -106,8 +142,18 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
       return;
     }
 
-    if (!gender || !district || !resolvedCity) {
-      setErrorMsg(t('auth.completeProfileRequiredError'));
+    if (!gender || !dob || !district || !resolvedCity) {
+      setErrorMsg('Please select your gender, date of birth, district, and city.');
+      return;
+    }
+
+    const computedAge = calculateAgeFromDob(dob);
+    if (computedAge === null) {
+      setErrorMsg('Please enter a valid date of birth.');
+      return;
+    }
+    if (computedAge < MIN_SITE_AGE) {
+      setErrorMsg('Only users aged 18 and above are allowed to use this site.');
       return;
     }
 
@@ -117,6 +163,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
       batch.update(doc(db, 'users', firebaseUser.uid), {
         name: trimmedName,
         gender,
+        age: computedAge,
         district: 'private',
         city: '',
         profileCompleted: true,
@@ -129,6 +176,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
           email: (firebaseUser.email || `${firebaseUser.uid}@user.local`).toLowerCase().slice(0, 160),
           district,
           city: resolvedCity,
+          dob: dob.trim(),
           updatedAt: serverTimestamp(),
         },
         { merge: true }
@@ -220,21 +268,51 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
-              {t('profile.gender')} <span className="text-[#B91C1C]">*</span>
-            </label>
-            <select
-              required
-              value={gender}
-              onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
-              className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#18221E] focus:outline-none focus:border-[#0B5345] min-h-[44px]"
-            >
-              <option value="">{t('profile.selectGender')}</option>
-              <option value="male">{t('profile.male')}</option>
-              <option value="female">{t('profile.female')}</option>
-              <option value="other">{t('profile.otherGender')}</option>
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+                {t('profile.gender')} <span className="text-[#B91C1C]">*</span>
+              </label>
+              <select
+                required
+                value={gender}
+                onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
+                className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#18221E] focus:outline-none focus:border-[#0B5345] min-h-[44px]"
+              >
+                <option value="">{t('profile.selectGender')}</option>
+                <option value="male">{t('profile.male')}</option>
+                <option value="female">{t('profile.female')}</option>
+                <option value="other">{t('profile.otherGender')}</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+                Date of Birth <span className="text-[#B91C1C]">*</span>
+              </label>
+              <input
+                type="date"
+                required
+                min={getMinDob()}
+                max={getMaxDobFor18Plus()}
+                value={dob}
+                onChange={(e) => setDob(e.target.value)}
+                className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#18221E] focus:outline-none focus:border-[#0B5345] min-h-[44px]"
+              />
+              {dob && (() => {
+                const calculated = calculateAgeFromDob(dob);
+                if (calculated === null) return null;
+                return calculated < MIN_SITE_AGE ? (
+                  <p className="mt-1 text-[11px] font-semibold text-[#B91C1C]">
+                    Only users aged 18+ are permitted on this site.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[11px] text-[#0B5345] font-medium">
+                    Age: {calculated} years (18+ verified)
+                  </p>
+                );
+              })()}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

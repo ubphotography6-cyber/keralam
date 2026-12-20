@@ -579,24 +579,33 @@ export const ProfilePage: React.FC = () => {
             <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#18221E] leading-tight">
               {viewProfile.name}
             </h1>
-            <p className="text-[11px] sm:text-xs text-[#5E6B65] font-mono-tabular leading-tight">
-              @{viewProfile.numericId}
-              {isOwn && myProfile?.district && myProfile.district !== 'private'
-                ? ` · ${
-                    myProfile.city
-                      ? `${getCityLabel(myProfile.city, myProfile.district)}, ${getDistrictLabel(myProfile.district)}`
-                      : getDistrictLabel(myProfile.district)
-                  }`
-                : ''}
-              {viewProfile.gender
-                ? ` · ${
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs text-[#5E6B65] font-mono-tabular leading-tight">
+              <span>@{viewProfile.numericId}</span>
+              {viewProfile.gender && (
+                <span>
+                  {`· ${
                     viewProfile.gender === 'male'
                       ? t('profile.male')
                       : viewProfile.gender === 'female'
                         ? t('profile.female')
                         : t('profile.otherGender')
-                  }`
-                : ''}
+                  }`}
+                </span>
+              )}
+              {isOwn && myProfile?.district && myProfile.district !== 'private' && (
+                <span
+                  className="inline-flex items-center gap-1 text-[#5E6B65]"
+                  title="Only visible to you"
+                >
+                  <span>·</span>
+                  <Lock className="w-2.5 h-2.5 shrink-0 text-[#0B5345]" aria-hidden="true" />
+                  <span>
+                    {myProfile.city
+                      ? `${getCityLabel(myProfile.city, myProfile.district)}, ${getDistrictLabel(myProfile.district)}`
+                      : getDistrictLabel(myProfile.district)}
+                  </span>
+                </span>
+              )}
             </p>
             {viewProfile.bio && (
               <p className="text-xs sm:text-[13px] text-[#394640] pt-0.5 max-w-xl leading-snug">

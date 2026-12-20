@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   limit,
   onSnapshot,
@@ -12,13 +13,14 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { Clock, Lock, MessageSquare, Search } from 'lucide-react';
+import { Clock, Loader2, Lock, MessageSquare, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../firebase';
 import { MIN_FIRST_PRIVATE_CHAT_LEVEL } from '../constants/keralaDistricts';
 import { useAuth } from '../context/AuthContext';
 import { MessageTicks, toMillis, type MessageTickStatus } from '../components/MessageTicks';
 import { CircleLoader } from '../components/CircleLoader';
+import { usePWAInstallBannerVisible } from '../components/PWAInstallButton';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
 import { getAvatarColorClass, getInitials } from '../utils/avatarColors';
 import type { PrivateChat, UserProfile } from '../types';
@@ -39,11 +41,19 @@ export const ChatListPage: React.FC = () => {
   const canInitiateNewPrivateChat =
     isAdmin || (profile?.level || 1) >= MIN_FIRST_PRIVATE_CHAT_LEVEL;
 
+  const installBannerVisible = usePWAInstallBannerVisible();
   const [chats, setChats] = useState<PrivateChat[]>([]);
   const [members, setMembers] = useState<UserProfile[]>([]);
   const [memberSearch, setMemberSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Direct online new user finder state (chat-only FAB Search)
+  const [discoverLoading, setDiscoverLoading] = useState(false);
+  const [discoverNotice, setDiscoverNotice] = useState<{
+    text: string;
+    showSettingsLink?: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (!firebaseUser) return;
@@ -80,66 +90,189 @@ export const ChatListPage: React.FC = () => {
     return unsub;
   }, [firebaseUser]);
 
-  const startOrOpenChat = async (target: UserProfile) => {
-    if (!firebaseUser || !profile) return;
+  useEffect(() => {
+    if (!discoverNotice) return;
+    const timer = window.setTimeout(() => setDiscoverNotice(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [discoverNotice]);
+
+  const chattedUserIds = useMemo(() => {
+    const ids = new Set<string>();
+    chats.forEach((c) => {
+      if (c.lastMessageSenderId || c.lastMessage) {
+        c.participants.forEach((pid) => {
+          if (pid !== firebaseUser?.uid) ids.add(pid);
+        });
+      }
+    });
+    return ids;
+  }, [chats, firebaseUser?.uid]);
+
+  const startOrOpenChat = useCallback(
+    async (target: UserProfile) => {
+      if (!firebaseUser || !profile) return;
+      setErrorMsg(null);
+
+      if (blockedUserIds.has(target.uid) || blockedByUserIds.has(target.uid)) {
+        setErrorMsg(t('chat.messageBlocked'));
+        return;
+      }
+      if (target.whoCanMessage === 'nobody') {
+        setErrorMsg(t('chat.messageBlocked'));
+        return;
+      }
+
+      const sorted = [firebaseUser.uid, target.uid].sort();
+      const chatId = `${sorted[0]}_${sorted[1]}`;
+      const existingActiveChat = chats.find(
+        (c) => c.id === chatId && Boolean(c.lastMessageSenderId)
+      );
+      if (existingActiveChat) {
+        navigate(`/chats/${chatId}`);
+        return;
+      }
+
+      if (!canInitiateNewPrivateChat) {
+        setErrorMsg(
+          t('chat.firstMessageMinLevelError', {
+            required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
+            current: profile.level || 1,
+          })
+        );
+        return;
+      }
+
+      try {
+        await setDoc(
+          doc(db, 'chats', chatId),
+          {
+            chatId,
+            participants: sorted,
+            participantNames: {
+              [firebaseUser.uid]: profile.name,
+              [target.uid]: target.name,
+            },
+            participantAvatars: {
+              [firebaseUser.uid]: profile.avatarUrl || '',
+              [target.uid]: target.avatarUrl || '',
+            },
+            unreadCounts: {
+              [firebaseUser.uid]: 0,
+              [target.uid]: 0,
+            },
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        navigate(`/chats/${chatId}`);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `chats/${chatId}`);
+      }
+    },
+    [
+      firebaseUser,
+      profile,
+      blockedUserIds,
+      blockedByUserIds,
+      chats,
+      canInitiateNewPrivateChat,
+      navigate,
+      t,
+    ]
+  );
+
+  const handleFindAndOpenChat = useCallback(async () => {
+    if (!firebaseUser || !profile || discoverLoading || loading) return;
     setErrorMsg(null);
-
-    if (blockedUserIds.has(target.uid) || blockedByUserIds.has(target.uid)) {
-      setErrorMsg(t('chat.messageBlocked'));
-      return;
-    }
-    if (target.whoCanMessage === 'nobody') {
-      setErrorMsg(t('chat.messageBlocked'));
-      return;
-    }
-
-    const sorted = [firebaseUser.uid, target.uid].sort();
-    const chatId = `${sorted[0]}_${sorted[1]}`;
-    const existingActiveChat = chats.find(
-      (c) => c.id === chatId && Boolean(c.lastMessageSenderId)
-    );
-    if (existingActiveChat) {
-      navigate(`/chats/${chatId}`);
-      return;
-    }
+    setDiscoverNotice(null);
 
     if (!canInitiateNewPrivateChat) {
-      setErrorMsg(
-        t('chat.firstMessageMinLevelError', {
+      setDiscoverNotice({
+        text: t('chat.firstMessageMinLevelError', {
           required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
           current: profile.level || 1,
-        })
-      );
+        }),
+      });
       return;
     }
 
+    setDiscoverLoading(true);
     try {
-      await setDoc(
-        doc(db, 'chats', chatId),
-        {
-          chatId,
-          participants: sorted,
-          participantNames: {
-            [firebaseUser.uid]: profile.name,
-            [target.uid]: target.name,
-          },
-          participantAvatars: {
-            [firebaseUser.uid]: profile.avatarUrl || '',
-            [target.uid]: target.avatarUrl || '',
-          },
-          unreadCounts: {
-            [firebaseUser.uid]: 0,
-            [target.uid]: 0,
-          },
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-      navigate(`/chats/${chatId}`);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `chats/${chatId}`);
+      const [usersSnap, privSnap] = await Promise.all([
+        getDocs(query(collection(db, 'users'), where('isBanned', '==', false), limit(150))),
+        getDoc(doc(db, 'userPrivate', firebaseUser.uid)).catch(() => null),
+      ]);
+
+      let genderFilter: 'all' | 'male' | 'female' | 'other' = 'all';
+      let minAge = 18;
+      let maxAge = 120;
+
+      if (privSnap && privSnap.exists()) {
+        const priv = privSnap.data();
+        if (
+          priv.discoverGender === 'all' ||
+          priv.discoverGender === 'male' ||
+          priv.discoverGender === 'female' ||
+          priv.discoverGender === 'other'
+        ) {
+          genderFilter = priv.discoverGender;
+        }
+        if (typeof priv.discoverMinAge === 'number' && priv.discoverMinAge >= 18) {
+          minAge = priv.discoverMinAge;
+        }
+        if (typeof priv.discoverMaxAge === 'number' && priv.discoverMaxAge >= 18) {
+          maxAge = priv.discoverMaxAge;
+        }
+      }
+
+      const list = usersSnap.docs
+        .map((d) => d.data() as UserProfile)
+        .filter((u) => u.uid !== firebaseUser.uid);
+      setMembers(list);
+
+      const hasCustomAgeRange = minAge > 18 || maxAge < 120;
+      const candidates = list.filter((u) => {
+        if (!u.isOnline || u.hideOnlineStatus) return false;
+        if (chattedUserIds.has(u.uid)) return false;
+        if (blockedUserIds.has(u.uid) || blockedByUserIds.has(u.uid)) return false;
+        if (u.whoCanMessage === 'nobody') return false;
+        if (genderFilter !== 'all' && u.gender !== genderFilter) return false;
+        if (hasCustomAgeRange) {
+          if (typeof u.age !== 'number' || !Number.isFinite(u.age)) return false;
+          if (u.age < minAge || u.age > maxAge) return false;
+        }
+        return true;
+      });
+
+      if (candidates.length === 0) {
+        setDiscoverNotice({
+          text: 'No new online users match your Settings.',
+          showSettingsLink: true,
+        });
+        return;
+      }
+
+      const match = candidates[Math.floor(Math.random() * candidates.length)];
+      await startOrOpenChat(match);
+    } catch {
+      setDiscoverNotice({
+        text: 'Could not find an online user right now. Please try again.',
+      });
+    } finally {
+      setDiscoverLoading(false);
     }
-  };
+  }, [
+    firebaseUser,
+    profile,
+    discoverLoading,
+    loading,
+    canInitiateNewPrivateChat,
+    chattedUserIds,
+    blockedUserIds,
+    blockedByUserIds,
+    startOrOpenChat,
+    t,
+  ]);
 
   const filteredMembers = memberSearch.trim()
     ? members.filter((m) => {
@@ -362,6 +495,81 @@ export const ChatListPage: React.FC = () => {
         )}
       </div>
       </div>
+
+      {/* Floating feedback notice when no online new user matches or level is restricted */}
+      {discoverNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed right-4 md:right-6 ${
+            installBannerVisible
+              ? 'bottom-[calc(12.75rem+env(safe-area-inset-bottom,0px))] md:bottom-[5.75rem]'
+              : 'bottom-[calc(8.75rem+env(safe-area-inset-bottom,0px))] md:bottom-[5.75rem]'
+          } z-40 max-w-[calc(100vw-2rem)] sm:max-w-xs bg-white border border-[#E8E3D5] rounded-2xl shadow-xl px-3.5 py-2.5 flex items-start gap-2.5`}
+        >
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-xs font-medium text-[#18221E] leading-snug">
+              {discoverNotice.text}
+            </p>
+            {discoverNotice.showSettingsLink && (
+              <Link
+                to="/settings#find-people"
+                onClick={() => setDiscoverNotice(null)}
+                className="inline-block text-[11px] font-semibold text-[#0B5345] hover:underline"
+              >
+                Adjust in Settings →
+              </Link>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setDiscoverNotice(null)}
+            aria-label={t('common.close')}
+            className="w-6 h-6 rounded-full flex items-center justify-center text-[#5E6B65] hover:bg-[#EFECE2] hover:text-[#18221E] shrink-0 transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Chat-Only Floating Search FAB: directly opens chat with an online new user (Lv 6+ only) */}
+      <button
+        type="button"
+        onClick={() => void handleFindAndOpenChat()}
+        disabled={discoverLoading}
+        aria-disabled={!canInitiateNewPrivateChat}
+        title={
+          canInitiateNewPrivateChat
+            ? 'Open chat with an online new user'
+            : `Reach Level ${MIN_FIRST_PRIVATE_CHAT_LEVEL} to use this feature`
+        }
+        aria-label={
+          canInitiateNewPrivateChat
+            ? 'Open chat with an online new user'
+            : `Locked: Level ${MIN_FIRST_PRIVATE_CHAT_LEVEL} required to find online users`
+        }
+        className={`fixed right-4 md:right-6 ${
+          installBannerVisible
+            ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6'
+            : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6'
+        } z-40 w-[52px] h-[52px] rounded-full flex items-center justify-center active:scale-95 disabled:opacity-80 transition-all ${
+          canInitiateNewPrivateChat
+            ? 'bg-[#0B5345] text-white shadow-lg shadow-[#0B5345]/30 ring-2 ring-[#D4AF37]/40 hover:bg-[#083F35]'
+            : 'bg-[#EFECE2] text-[#5E6B65] shadow-md ring-1 ring-[#D4AF37]/60 hover:bg-[#E7E2D4]'
+        }`}
+      >
+        {discoverLoading ? (
+          <Loader2 className="w-5 h-5 animate-spin" />
+        ) : (
+          <Search className="w-5 h-5" />
+        )}
+        {!canInitiateNewPrivateChat && (
+          <span className="absolute -top-1 -right-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white border border-[#D4AF37]/70 text-[9px] font-bold text-[#8C6D1F] shadow-sm leading-none">
+            <Lock className="w-2.5 h-2.5 text-[#B5840E]" />
+            <span>Lv{MIN_FIRST_PRIVATE_CHAT_LEVEL}</span>
+          </span>
+        )}
+      </button>
     </div>
   );
 };

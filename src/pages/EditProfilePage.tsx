@@ -17,6 +17,12 @@ import {
   replaceProfileAvatar,
 } from '../utils/cloudinary';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
+import {
+  MIN_SITE_AGE,
+  calculateAgeFromDob,
+  getMaxDobFor18Plus,
+  getMinDob,
+} from '../utils/age';
 
 export const EditProfilePage: React.FC = () => {
   const { t } = useTranslation();
@@ -31,6 +37,7 @@ export const EditProfilePage: React.FC = () => {
   const [name, setName] = useState(profile?.name || '');
   const [bio, setBio] = useState(profile?.bio || '');
   const [gender, setGender] = useState<'male' | 'female' | 'other' | ''>(profile?.gender || '');
+  const [dob, setDob] = useState<string>('');
   const [district, setDistrict] = useState(initialDistrict);
   const [cityChoice, setCityChoice] = useState(
     initialCity ? (knownCityMatch ? initialCity : '__other__') : ''
@@ -54,6 +61,9 @@ export const EditProfilePage: React.FC = () => {
         if (snap.exists()) {
           const priv = snap.data();
           setPhone(String(priv.phone || ''));
+          if (typeof priv.dob === 'string' && priv.dob) {
+            setDob(priv.dob);
+          }
           if (priv.district) {
             const d = String(priv.district);
             setDistrict(d);
@@ -156,8 +166,18 @@ export const EditProfilePage: React.FC = () => {
       cityChoice === '__other__' ? customCity.trim() : cityChoice
     ).slice(0, 80);
 
-    if (!gender || !district || !resolvedCity) {
-      setErrorMsg(t('auth.completeProfileRequiredError'));
+    if (!gender || !dob || !district || !resolvedCity) {
+      setErrorMsg('Please select your gender, date of birth, district, and city.');
+      return;
+    }
+
+    const computedAge = calculateAgeFromDob(dob);
+    if (computedAge === null) {
+      setErrorMsg('Please enter a valid date of birth.');
+      return;
+    }
+    if (computedAge < MIN_SITE_AGE) {
+      setErrorMsg('Only users aged 18 and above are allowed to use this site.');
       return;
     }
 
@@ -169,6 +189,7 @@ export const EditProfilePage: React.FC = () => {
         name: name.trim(),
         bio: bio.trim(),
         gender,
+        age: computedAge,
         district: 'private',
         city: '',
         profileCompleted: true,
@@ -186,6 +207,7 @@ export const EditProfilePage: React.FC = () => {
           phone: phone.trim(),
           district,
           city: resolvedCity,
+          dob: dob.trim(),
           updatedAt: serverTimestamp(),
         },
         { merge: true }
@@ -301,21 +323,51 @@ export const EditProfilePage: React.FC = () => {
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-[#18221E] mb-1.5">
-            {t('profile.gender')} <span className="text-[#B91C1C]">*</span>
-          </label>
-          <select
-            required
-            value={gender}
-            onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
-            className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
-          >
-            <option value="">{t('profile.selectGender')}</option>
-            <option value="male">{t('profile.male')}</option>
-            <option value="female">{t('profile.female')}</option>
-            <option value="other">{t('profile.otherGender')}</option>
-          </select>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+              {t('profile.gender')} <span className="text-[#B91C1C]">*</span>
+            </label>
+            <select
+              required
+              value={gender}
+              onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
+              className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
+            >
+              <option value="">{t('profile.selectGender')}</option>
+              <option value="male">{t('profile.male')}</option>
+              <option value="female">{t('profile.female')}</option>
+              <option value="other">{t('profile.otherGender')}</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+              Date of Birth <span className="text-[#B91C1C]">*</span>
+            </label>
+            <input
+              type="date"
+              required
+              min={getMinDob()}
+              max={getMaxDobFor18Plus()}
+              value={dob}
+              onChange={(e) => setDob(e.target.value)}
+              className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
+            />
+            {dob && (() => {
+              const calculated = calculateAgeFromDob(dob);
+              if (calculated === null) return null;
+              return calculated < MIN_SITE_AGE ? (
+                <p className="mt-1 text-[11px] font-semibold text-[#B91C1C]">
+                  Only users aged 18+ are permitted on this site.
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-[#0B5345] font-medium">
+                  Age: {calculated} years (18+ verified)
+                </p>
+              );
+            })()}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -63,7 +63,7 @@ service cloud.firestore {
           'language', 'isBanned', 'strikes', 'isMutedInGroup', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'uid', 'numericId', 'name', 'state', 'district', 'bio', 'gender', 'city',
+          'uid', 'numericId', 'name', 'state', 'district', 'bio', 'gender', 'age', 'city',
           'profileCompleted', 'avatarUrl', 'avatarPublicId', 'level', 'xp',
           'postsCount', 'followersCount', 'followingCount', 'isPrivate',
           'whoCanMessage', 'hideOnlineStatus', 'hideContactInfo', 'isOnline',
@@ -77,6 +77,7 @@ service cloud.firestore {
         data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
         (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
         (!('gender' in data) || data.gender in ['', 'male', 'female', 'other']) &&
+        (!('age' in data) || data.age == null || (data.age is number && data.age >= 18 && data.age <= 120)) &&
         (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
         (!('profileCompleted' in data) || data.profileCompleted is bool) &&
         (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500)) &&
@@ -103,12 +104,16 @@ service cloud.firestore {
 
     function isValidUserPrivate(data) {
       return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'email', 'phone', 'district', 'city', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'phone', 'district', 'city', 'dob', 'discoverGender', 'discoverMinAge', 'discoverMaxAge', 'updatedAt']) &&
         data.uid is string && isValidId(data.uid) &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
         (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
         (!('district' in data) || (data.district is string && data.district.size() <= 60)) &&
-        (!('city' in data) || (data.city is string && data.city.size() <= 80));
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        (!('dob' in data) || (data.dob is string && (data.dob == '' || data.dob.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))) &&
+        (!('discoverGender' in data) || data.discoverGender in ['all', 'male', 'female', 'other']) &&
+        (!('discoverMinAge' in data) || (data.discoverMinAge is number && data.discoverMinAge >= 18 && data.discoverMinAge <= 120)) &&
+        (!('discoverMaxAge' in data) || (data.discoverMaxAge is number && data.discoverMaxAge >= 18 && data.discoverMaxAge <= 120));
     }
 
     function isValidPost(data) {
@@ -468,7 +473,7 @@ service cloud.firestore {
             (
               incoming().isBanned == existing().isBanned &&
               incoming().diff(existing()).affectedKeys().hasOnly([
-                'name', 'district', 'bio', 'gender', 'city', 'profileCompleted',
+                'name', 'district', 'bio', 'gender', 'age', 'city', 'profileCompleted',
                 'avatarUrl', 'avatarPublicId', 'isPrivate', 'whoCanMessage',
                 'hideOnlineStatus', 'hideContactInfo', 'isOnline', 'lastSeen',
                 'language', 'updatedAt'
@@ -578,7 +583,7 @@ service cloud.firestore {
       allow update: if isValidId(uid) && (isOwner(uid) || isAdmin()) &&
         isValidUserPrivate(incoming()) &&
         incoming().uid == existing().uid &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'district', 'city', 'updatedAt']) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'district', 'city', 'dob', 'discoverGender', 'discoverMinAge', 'discoverMaxAge', 'updatedAt']) &&
         incoming().updatedAt == request.time;
       allow delete: if isValidId(uid) && isAdmin();
     }
