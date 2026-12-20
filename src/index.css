@@ -3,38 +3,132 @@
 
 @layer base {
   :root {
-    --font-display: "Plus Jakarta Sans", sans-serif;
-    --font-body: "Plus Jakarta Sans", sans-serif;
+    --font-display: "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif;
+    --font-body: "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif;
     --font-mono: "JetBrains Mono", monospace;
+    --kerala-emerald: #0B5345;
+    --kerala-emerald-dark: #083F35;
+    --kerala-emerald-mid: #117A65;
+    --kerala-gold: #D4AF37;
+    --kerala-gold-bright: #F2B632;
+    --kerala-gold-deep: #B5840E;
+    --kerala-ivory: #FAF8F2;
+    --kerala-sand: #EFECE2;
+    --kerala-border: #E8E3D5;
+    --kerala-ink: #18221E;
+    --kerala-muted: #5E6B65;
   }
 
-  html,
+  html {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: var(--kerala-ivory);
+    -webkit-text-size-adjust: 100%;
+  }
+
   body,
   #root {
+    width: 100%;
     max-width: 100%;
+    min-height: 100dvh;
     overflow-x: clip;
   }
 
   body {
     font-family: var(--font-body);
+    background-color: var(--kerala-ivory);
+    color: var(--kerala-ink);
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    text-wrap: balance;
   }
 
   .font-mono-tabular {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  img,
+  video {
+    max-width: 100%;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
 }
 
+/* Safe-area inset helpers for notched iOS/Android devices */
 .pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Fluid typography helpers using clamp() */
+.fluid-hero-title {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.08;
+}
+
+.fluid-page-title {
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  line-height: 1.2;
+}
+
+.fluid-stat-lg {
+  font-size: clamp(1.625rem, 3.2vw, 2.35rem);
+  line-height: 1.1;
+}
+
+.fluid-stat-md {
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  line-height: 1.15;
+}
+
+/* Subtle custom scrollbar for horizontal chip rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth momentum scrolling for chat panes */
+.chat-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

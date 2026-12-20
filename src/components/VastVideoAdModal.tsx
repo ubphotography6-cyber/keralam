@@ -263,7 +263,7 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 pt-safe pb-safe overflow-y-auto"
       onClick={() => {
         if (canCloseSafely) onClose();
       }}
@@ -273,15 +273,15 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl bg-white border border-[#E4E8E5] overflow-hidden shadow-2xl"
+        className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl bg-white border border-[#E8E3D5] shadow-2xl"
       >
         {/* Modal Header */}
-        <div className="px-4 py-3.5 border-b border-[#F1F4F2] flex items-center justify-between gap-3">
+        <div className="px-5 py-3.5 bg-[#FAF8F2] border-b border-[#E8E3D5] flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-mono-tabular font-semibold text-[#0B5D46]">
+            <p className="text-[11px] font-mono-tabular font-semibold text-[#B5840E]">
               {task.order} · {t('dailyTasks.videoAdBadge')}
             </p>
-            <h3 id="vast-modal-title" className="text-sm font-bold text-[#111916] truncate">
+            <h3 id="vast-modal-title" className="text-sm font-bold text-[#18221E] truncate">
               {task.title}
             </h3>
           </div>
@@ -291,13 +291,13 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-[#E4E8E5] text-[#5C6963] hover:text-[#111916] hover:bg-[#F7F8F6] shrink-0"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full border border-[#E8E3D5] bg-white text-[#5E6B65] hover:text-[#18221E] hover:bg-[#EFECE2] shrink-0 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F7F8F6] border border-[#E4E8E5] text-xs font-mono-tabular font-semibold text-[#111916] shrink-0">
-              <Lock className="w-3.5 h-3.5 text-[#0B5D46]" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B5345] text-xs font-mono-tabular font-semibold text-white shrink-0">
+              <Lock className="w-3.5 h-3.5 text-[#F2B632]" />
               <span>
                 {remainingSeconds !== null
                   ? t('dailyTasks.vastRemainingSeconds', { seconds: remainingSeconds })
@@ -308,17 +308,17 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 space-y-3.5">
+        <div className="p-4 sm:p-5 space-y-3.5">
           {status === 'loading' && (
-            <div className="aspect-video w-full rounded-xl bg-[#111916] text-white flex flex-col items-center justify-center gap-3 p-6 text-center">
+            <div className="aspect-video w-full rounded-2xl bg-[#0B5345] text-white flex flex-col items-center justify-center gap-3 p-6 text-center">
               <CircleLoader size="md" tone="light" />
-              <p className="text-xs font-medium text-white/85">{t('dailyTasks.vastLoading')}</p>
+              <p className="text-xs font-medium text-white/90">{t('dailyTasks.vastLoading')}</p>
             </div>
           )}
 
           {(status === 'playing' || status === 'completing') && ad && (
             <div className="space-y-3">
-              <div className="relative aspect-video w-full rounded-xl bg-black overflow-hidden">
+              <div className="relative aspect-video w-full rounded-2xl bg-black overflow-hidden">
                 <video
                   ref={videoRef}
                   src={ad.mediaUrl}
@@ -342,7 +342,7 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
                     onClick={() => void handleManualPlayTap()}
                     className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 text-white"
                   >
-                    <span className="w-12 h-12 rounded-full bg-[#0B5D46] flex items-center justify-center shadow-lg">
+                    <span className="w-12 h-12 rounded-full bg-[#0B5345] ring-2 ring-[#F2B632]/70 flex items-center justify-center shadow-lg">
                       <Play className="w-5 h-5 fill-current ml-0.5" />
                     </span>
                     <span className="text-xs font-semibold">{t('dailyTasks.vastTapToPlay')}</span>
@@ -350,7 +350,7 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
                 )}
 
                 {status === 'completing' && (
-                  <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-2 text-white">
+                  <div className="absolute inset-0 bg-[#0B5345]/80 flex flex-col items-center justify-center gap-2 text-white">
                     <CircleLoader size="md" tone="light" />
                     <span className="text-xs font-semibold">{t('dailyTasks.claiming')}</span>
                   </div>
@@ -359,14 +359,14 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
 
               {/* Non-skippable progress bar + mute + optional ClickThrough */}
               <div className="space-y-2">
-                <div className="w-full h-1.5 rounded-full bg-[#F1F4F2] overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[#EFECE2] overflow-hidden">
                   <div
-                    className="h-full bg-[#0B5D46] transition-all duration-200"
+                    className="h-full bg-[#F2B632] rounded-full transition-all duration-200"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-3 text-xs text-[#5C6963]">
+                <div className="flex items-center justify-between gap-3 text-xs text-[#5E6B65]">
                   <span>{t('dailyTasks.vastNoSkipHint')}</span>
                   <div className="flex items-center gap-2 shrink-0">
                     {ad.clickThrough && (
@@ -375,7 +375,7 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => fireVastTrackingUrls(ad.clickTracking)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4E8E5] text-xs font-medium text-[#111916] hover:bg-[#F7F8F6] min-h-[34px]"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#E8E3D5] bg-[#FAF8F2] text-xs font-semibold text-[#0B5345] hover:bg-[#EFECE2] min-h-[34px] transition-colors"
                       >
                         <span>{t('dailyTasks.vastVisitSponsor')}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -385,7 +385,7 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
                       type="button"
                       onClick={handleToggleMute}
                       aria-label={muted ? 'Unmute' : 'Mute'}
-                      className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-[#E4E8E5] text-[#111916] hover:bg-[#F7F8F6]"
+                      className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-full border border-[#E8E3D5] bg-[#FAF8F2] text-[#18221E] hover:bg-[#EFECE2] transition-colors"
                     >
                       {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                     </button>
@@ -396,15 +396,15 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
           )}
 
           {status === 'error' && (
-            <div className="rounded-xl bg-[#F7F8F6] border border-[#E4E8E5] p-6 text-center space-y-4">
+            <div className="rounded-2xl bg-[#FAF8F2] border border-[#E8E3D5] p-6 text-center space-y-4">
               <div className="w-11 h-11 rounded-full bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center mx-auto">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-[#111916]">
+                <p className="text-sm font-bold text-[#18221E]">
                   {t('dailyTasks.vastUnavailableTitle')}
                 </p>
-                <p className="text-xs text-[#5C6963] leading-relaxed max-w-sm mx-auto">
+                <p className="text-xs text-[#5E6B65] leading-relaxed max-w-sm mx-auto">
                   {errorMessage}
                 </p>
               </div>
@@ -412,7 +412,7 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setAttemptCount((c) => c + 1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] min-h-[40px]"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#0B5345] text-white text-xs font-semibold hover:bg-[#083F35] min-h-[40px] transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{t('dailyTasks.vastRetry')}</span>
@@ -420,7 +420,7 @@ export const VastVideoAdModal: React.FC<VastVideoAdModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl border border-[#D4DCD7] bg-white text-xs font-semibold text-[#111916] hover:bg-[#F7F8F6] min-h-[40px]"
+                  className="px-5 py-2 rounded-full border border-[#E8E3D5] bg-white text-xs font-semibold text-[#18221E] hover:bg-[#EFECE2] min-h-[40px] transition-colors"
                 >
                   {t('common.close')}
                 </button>

@@ -266,9 +266,9 @@ export const AdminPage: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="max-w-lg mx-auto bg-white border border-[#E4E8E5] rounded-2xl p-8 text-center">
+      <div className="max-w-lg mx-auto bg-white border border-[#E8E3D5] rounded-2xl p-8 text-center">
         <Shield className="w-8 h-8 text-[#B91C1C] mx-auto mb-2" />
-        <p className="text-sm font-semibold text-[#111916]">{t('admin.accessDenied')}</p>
+        <p className="text-sm font-semibold text-[#18221E]">{t('admin.accessDenied')}</p>
       </div>
     );
   }
@@ -887,9 +887,9 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="space-y-5 min-w-0 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-[#111916]">{t('admin.title')}</h1>
+        <h1 className="text-xl font-bold text-[#18221E]">{t('admin.title')}</h1>
         {statusMsg && (
-          <div className="px-3.5 py-2 rounded-xl bg-[#ECFDF5] text-[#0B5D46] text-xs font-medium flex items-center gap-1.5">
+          <div className="px-3.5 py-2 rounded-xl bg-[#ECFDF5] text-[#0B5345] text-xs font-medium flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{statusMsg}</span>
           </div>
@@ -905,8 +905,8 @@ export const AdminPage: React.FC = () => {
             onClick={() => setTab(item.id)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 min-h-[40px] ${
               tab === item.id
-                ? 'bg-[#0B5D46] text-white'
-                : 'bg-white border border-[#E4E8E5] text-[#5C6963] hover:text-[#111916]'
+                ? 'bg-[#0B5345] text-white'
+                : 'bg-white border border-[#E8E3D5] text-[#5E6B65] hover:text-[#18221E]'
             }`}
           >
             {item.icon}
@@ -931,7 +931,7 @@ export const AdminPage: React.FC = () => {
               {
                 label: t('admin.stats.appInstalls'),
                 value: stats.appInstalls,
-                icon: <Smartphone className="w-3.5 h-3.5 text-[#0B5D46]" />,
+                icon: <Smartphone className="w-3.5 h-3.5 text-[#0B5345]" />,
               },
               {
                 label: t('admin.stats.totalPosts'),
@@ -961,17 +961,17 @@ export const AdminPage: React.FC = () => {
               <div
                 key={stat.label}
                 onClick={stat.onClick}
-                className={`bg-white border border-[#E4E8E5] rounded-2xl p-4 ${
-                  stat.onClick ? 'cursor-pointer hover:border-[#0B5D46]/40 transition-colors' : ''
+                className={`bg-white border border-[#E8E3D5] rounded-2xl p-4 ${
+                  stat.onClick ? 'cursor-pointer hover:border-[#0B5345]/40 transition-colors' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <p className="text-xs text-[#5C6963]">{stat.label}</p>
+                  <p className="text-xs text-[#5E6B65]">{stat.label}</p>
                   {stat.icon}
                 </div>
                 <p
                   className={`mt-1 text-2xl font-bold font-mono-tabular ${
-                    stat.highlightDanger ? 'text-[#B91C1C]' : 'text-[#111916]'
+                    stat.highlightDanger ? 'text-[#B91C1C]' : 'text-[#18221E]'
                   }`}
                 >
                   {stat.value}
@@ -980,14 +980,14 @@ export const AdminPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-4">
+          <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[#111916]">{t('admin.brandingTitle')}</h2>
+              <h2 className="text-sm font-bold text-[#18221E]">{t('admin.brandingTitle')}</h2>
               <button
                 type="button"
                 onClick={handleResetBranding}
                 disabled={savingBranding}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D4DCD7] text-xs font-medium text-[#5C6963] hover:text-[#111916] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E8E3D5] text-xs font-medium text-[#5E6B65] hover:text-[#18221E] disabled:opacity-50"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{t('admin.resetDefault')}</span>
@@ -995,19 +995,19 @@ export const AdminPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSaveBranding} className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-3.5 rounded-xl bg-[#F7F8F6] border border-[#E4E8E5]">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-3.5 rounded-xl bg-[#FAF8F2] border border-[#E8E3D5]">
                 <img
                   src={logoUrlInput || DEFAULT_SITE_LOGO}
                   alt={siteNameInput || DEFAULT_SITE_NAME}
                   referrerPolicy="no-referrer"
-                  className="w-16 h-16 rounded-full object-cover border border-[#E4E8E5] bg-white shrink-0"
+                  className="w-16 h-16 rounded-full aspect-square object-cover border border-[#E8E3D5] bg-[#085541] shrink-0"
                 />
                 <div className="flex-1 min-w-0 space-y-2">
-                  <p className="text-sm font-bold text-[#0B5D46] truncate">
+                  <p className="text-sm font-bold text-[#0B5345] truncate">
                     {siteNameInput || DEFAULT_SITE_NAME}
                   </p>
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#D4DCD7] bg-white text-xs font-semibold text-[#111916] hover:bg-[#F7F8F6] cursor-pointer min-h-[38px]">
-                    <ImagePlus className="w-4 h-4 text-[#0B5D46]" />
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E8E3D5] bg-white text-xs font-semibold text-[#18221E] hover:bg-[#FAF8F2] cursor-pointer min-h-[38px]">
+                    <ImagePlus className="w-4 h-4 text-[#0B5345]" />
                     <span>{uploadingLogo ? <CircleLoader size="xs" /> : t('admin.uploadLogo')}</span>
                     <input
                       type="file"
@@ -1022,7 +1022,7 @@ export const AdminPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block font-medium text-[#111916] mb-1">
+                  <label className="block font-medium text-[#18221E] mb-1">
                     {t('admin.siteNameLabel')}
                   </label>
                   <input
@@ -1033,11 +1033,11 @@ export const AdminPage: React.FC = () => {
                     value={siteNameInput}
                     onChange={(e) => setSiteNameInput(e.target.value)}
                     placeholder={DEFAULT_SITE_NAME}
-                    className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-base sm:text-sm min-h-[42px]"
+                    className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-base sm:text-sm min-h-[42px]"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-[#111916] mb-1">
+                  <label className="block font-medium text-[#18221E] mb-1">
                     {t('admin.logoUrlLabel')}
                   </label>
                   <input
@@ -1049,7 +1049,7 @@ export const AdminPage: React.FC = () => {
                       setLogoPublicId('');
                     }}
                     placeholder="/assets/..."
-                    className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-base sm:text-sm min-h-[42px]"
+                    className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-base sm:text-sm min-h-[42px]"
                   />
                 </div>
               </div>
@@ -1057,20 +1057,20 @@ export const AdminPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingBranding || uploadingLogo}
-                className="px-4 py-2.5 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] disabled:opacity-50 min-h-[42px] inline-flex items-center justify-center"
+                className="px-4 py-2.5 rounded-xl bg-[#0B5345] text-white text-xs font-semibold hover:bg-[#083F35] disabled:opacity-50 min-h-[42px] inline-flex items-center justify-center"
               >
                 {savingBranding ? <CircleLoader size="xs" tone="light" /> : t('admin.saveBranding')}
               </button>
             </form>
           </div>
 
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
-            <p className="text-xs text-[#5C6963]">{t('admin.inactiveAutoCleanupDesc')}</p>
+          <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-3">
+            <p className="text-xs text-[#5E6B65]">{t('admin.inactiveAutoCleanupDesc')}</p>
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={handleManualCleanupPosts}
-                className="px-4 py-2.5 rounded-xl border border-[#D4DCD7] text-xs font-semibold text-[#111916] hover:bg-[#F7F8F6] min-h-[42px]"
+                className="px-4 py-2.5 rounded-xl border border-[#E8E3D5] text-xs font-semibold text-[#18221E] hover:bg-[#FAF8F2] min-h-[42px]"
               >
                 {t('admin.manualCleanupPosts')}
               </button>
@@ -1078,7 +1078,7 @@ export const AdminPage: React.FC = () => {
                 type="button"
                 disabled={cleaningInactive}
                 onClick={handleManualCleanupInactiveUsers}
-                className="px-4 py-2.5 rounded-xl border border-[#D4DCD7] text-xs font-semibold text-[#111916] hover:bg-[#F7F8F6] disabled:opacity-50 min-h-[42px] inline-flex items-center justify-center"
+                className="px-4 py-2.5 rounded-xl border border-[#E8E3D5] text-xs font-semibold text-[#18221E] hover:bg-[#FAF8F2] disabled:opacity-50 min-h-[42px] inline-flex items-center justify-center"
               >
                 {cleaningInactive ? <CircleLoader size="xs" /> : t('admin.manualCleanupInactiveUsers')}
               </button>
@@ -1096,14 +1096,14 @@ export const AdminPage: React.FC = () => {
 
       {/* 2. Users */}
       {tab === 'users' && (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-4 space-y-4">
+        <div className="bg-white border border-[#E8E3D5] rounded-2xl p-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <input
               type="search"
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
               placeholder="Search name, email, or 5-digit ID..."
-              className="flex-1 rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[44px]"
+              className="flex-1 rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm min-h-[44px]"
             />
             <div className="flex items-center gap-1.5 shrink-0">
               {([
@@ -1119,8 +1119,8 @@ export const AdminPage: React.FC = () => {
                     userFilter === f.id
                       ? f.id === 'banned'
                         ? 'bg-[#B91C1C] text-white'
-                        : 'bg-[#0B5D46] text-white'
-                      : 'border border-[#D4DCD7] text-[#5C6963] hover:text-[#111916]'
+                        : 'bg-[#0B5345] text-white'
+                      : 'border border-[#E8E3D5] text-[#5E6B65] hover:text-[#18221E]'
                   }`}
                 >
                   {f.label}
@@ -1131,7 +1131,7 @@ export const AdminPage: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E4E8E5] text-[#5C6963]">
+              <thead className="border-b border-[#E8E3D5] text-[#5E6B65]">
                 <tr>
                   <th className="py-2.5 pr-3">ID</th>
                   <th className="py-2.5 pr-3">Name / Email</th>
@@ -1141,22 +1141,22 @@ export const AdminPage: React.FC = () => {
                   <th className="py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4F2]">
+              <tbody className="divide-y divide-[#EFECE2]">
                 {filteredUsers.map((u) => {
                   const isSelf = firebaseUser?.uid === u.uid;
                   return (
                     <tr key={u.uid} className={u.isBanned ? 'bg-[#FEF2F2]/40' : ''}>
                       <td className="py-2.5 pr-3 font-mono-tabular">{u.numericId}</td>
                       <td className="py-2.5 pr-3">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111916]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#18221E]">
                           <span>{u.name}</span>
                           {adminUids.has(u.uid) && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#0B5D46]/10 text-[#0B5D46] text-[10px] font-semibold">
+                            <span className="px-1.5 py-0.5 rounded bg-[#0B5345]/10 text-[#0B5345] text-[10px] font-semibold">
                               Admin
                             </span>
                           )}
                         </div>
-                        <div className="text-[#5C6963]">{userEmails[u.uid] || u.uid}</div>
+                        <div className="text-[#5E6B65]">{userEmails[u.uid] || u.uid}</div>
                       </td>
                       <td className="py-2.5 pr-3">
                         {u.isBanned ? (
@@ -1172,7 +1172,7 @@ export const AdminPage: React.FC = () => {
                             )}
                           </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0B5D46] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0B5345] font-semibold">
                             <UserCheck className="w-3 h-3" />
                             <span>{t('admin.activeStatus')}</span>
                           </span>
@@ -1182,7 +1182,7 @@ export const AdminPage: React.FC = () => {
                         <select
                           value={u.level}
                           onChange={(e) => handleUpdateUserLevel(u, Number(e.target.value))}
-                          className="rounded-lg border border-[#D4DCD7] px-2 py-1 text-xs"
+                          className="rounded-lg border border-[#E8E3D5] px-2 py-1 text-xs"
                         >
                           {Array.from({ length: 20 }, (_, i) => i + 1).map((lvl) => (
                             <option key={lvl} value={lvl}>Lv{lvl}</option>
@@ -1196,8 +1196,8 @@ export const AdminPage: React.FC = () => {
                           onClick={() => void handleToggleGroupImagePermission(u)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold ${
                             canUserSendGroupChatImage(u, false)
-                              ? 'bg-[#ECFDF5] text-[#0B5D46] border border-[#A7F3D0] hover:bg-[#D1FAE5]'
-                              : 'border border-[#D4DCD7] text-[#5C6963] hover:bg-[#F7F8F6]'
+                              ? 'bg-[#ECFDF5] text-[#0B5345] border border-[#A7F3D0] hover:bg-[#D1FAE5]'
+                              : 'border border-[#E8E3D5] text-[#5E6B65] hover:bg-[#FAF8F2]'
                           }`}
                         >
                           {canUserSendGroupChatImage(u, false) ? (
@@ -1217,7 +1217,7 @@ export const AdminPage: React.FC = () => {
                           onClick={() => handleBanButtonClick(u)}
                           className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold disabled:opacity-40 ${
                             u.isBanned
-                              ? 'bg-[#0B5D46] text-white hover:bg-[#094B38]'
+                              ? 'bg-[#0B5345] text-white hover:bg-[#083F35]'
                               : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] hover:bg-[#FEE2E2]'
                           }`}
                         >
@@ -1236,7 +1236,7 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleToggleAdmin(u)}
-                          className="px-2.5 py-1.5 rounded-lg border border-[#D4DCD7] hover:bg-[#F7F8F6]"
+                          className="px-2.5 py-1.5 rounded-lg border border-[#E8E3D5] hover:bg-[#FAF8F2]"
                         >
                           {adminUids.has(u.uid) ? t('admin.removeAdmin') : t('admin.makeAdmin')}
                         </button>
@@ -1253,15 +1253,15 @@ export const AdminPage: React.FC = () => {
       {/* Ban User Reason Modal */}
       {banModalUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E4E8E5] p-5 space-y-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E8E3D5] p-5 space-y-4">
             <div className="flex items-center gap-2 text-[#B91C1C]">
               <Ban className="w-5 h-5" />
-              <h3 className="text-base font-bold text-[#111916]">
+              <h3 className="text-base font-bold text-[#18221E]">
                 {t('admin.banUserTitle')}: {banModalUser.name}
               </h3>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#111916]">
+              <label className="block text-xs font-medium text-[#18221E]">
                 {t('admin.banReasonLabel')}
               </label>
               <input
@@ -1270,7 +1270,7 @@ export const AdminPage: React.FC = () => {
                 value={banReasonInput}
                 onChange={(e) => setBanReasonInput(e.target.value)}
                 placeholder={t('admin.banReasonPlaceholder')}
-                className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[42px]"
+                className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm min-h-[42px]"
               />
             </div>
             <div className="flex items-center justify-end gap-2">
@@ -1281,7 +1281,7 @@ export const AdminPage: React.FC = () => {
                   setBanModalUser(null);
                   setBanReasonInput('');
                 }}
-                className="px-4 py-2 rounded-xl border border-[#D4DCD7] text-xs font-semibold text-[#5C6963] min-h-[40px]"
+                className="px-4 py-2 rounded-xl border border-[#E8E3D5] text-xs font-semibold text-[#5E6B65] min-h-[40px]"
               >
                 {t('common.cancel')}
               </button>
@@ -1300,30 +1300,30 @@ export const AdminPage: React.FC = () => {
 
       {/* 3. Posts */}
       {tab === 'posts' && (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-4 space-y-4">
+        <div className="bg-white border border-[#E8E3D5] rounded-2xl p-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <input
               type="search"
               value={postSearch}
               onChange={(e) => setPostSearch(e.target.value)}
               placeholder="Search by 6-digit Post ID or title..."
-              className="flex-1 rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[44px]"
+              className="flex-1 rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm min-h-[44px]"
             />
             <Link
               to="/create"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] whitespace-nowrap min-h-[44px]"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#0B5345] text-white text-xs font-semibold hover:bg-[#083F35] whitespace-nowrap min-h-[44px]"
             >
               {t('admin.createLinkPost')}
             </Link>
           </div>
-          <div className="divide-y divide-[#F1F4F2]">
+          <div className="divide-y divide-[#EFECE2]">
             {filteredPosts.map((p) => (
               <div key={p.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111916]">
-                    <span className="font-mono-tabular text-[#0B5D46]">#{p.numericId}</span> · {p.title}
+                  <p className="text-sm font-semibold text-[#18221E]">
+                    <span className="font-mono-tabular text-[#0B5345]">#{p.numericId}</span> · {p.title}
                   </p>
-                  <p className="text-xs text-[#5C6963]">
+                  <p className="text-xs text-[#5E6B65]">
                     {p.authorName} · Status: {p.status}
                     {p.linkButtonLabel ? ` · 🔗 ${p.linkButtonLabel}` : ''}
                   </p>
@@ -1331,7 +1331,7 @@ export const AdminPage: React.FC = () => {
                 <div className="flex items-center gap-2 text-xs">
                   <Link
                     to={`/edit/${p.id}`}
-                    className="px-3 py-1.5 rounded-lg border border-[#D4DCD7] hover:bg-[#F7F8F6] font-medium"
+                    className="px-3 py-1.5 rounded-lg border border-[#E8E3D5] hover:bg-[#FAF8F2] font-medium"
                   >
                     {t('common.edit')}
                   </Link>
@@ -1339,7 +1339,7 @@ export const AdminPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handlePostStatus(p.id, 'active')}
-                      className="px-3 py-1.5 rounded-lg bg-[#ECFDF5] text-[#0B5D46] font-medium"
+                      className="px-3 py-1.5 rounded-lg bg-[#ECFDF5] text-[#0B5345] font-medium"
                     >
                       Approve / Restore
                     </button>
@@ -1347,7 +1347,7 @@ export const AdminPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handlePostStatus(p.id, 'removed')}
-                      className="px-3 py-1.5 rounded-lg border border-[#D4DCD7]"
+                      className="px-3 py-1.5 rounded-lg border border-[#E8E3D5]"
                     >
                       Hide
                     </button>
@@ -1368,17 +1368,17 @@ export const AdminPage: React.FC = () => {
 
       {/* 4. Reports Queue */}
       {tab === 'reports' && (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl divide-y divide-[#F1F4F2]">
+        <div className="bg-white border border-[#E8E3D5] rounded-2xl divide-y divide-[#EFECE2]">
           {reports.length === 0 ? (
-            <p className="p-6 text-center text-sm text-[#5C6963]">No reports.</p>
+            <p className="p-6 text-center text-sm text-[#5E6B65]">No reports.</p>
           ) : (
             reports.map((r) => (
               <div key={r.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#111916]">
+                  <p className="text-sm font-semibold text-[#18221E]">
                     {r.targetType} ({r.targetId}) · {r.reason}
                   </p>
-                  <p className="text-xs text-[#5C6963]">
+                  <p className="text-xs text-[#5E6B65]">
                     Reports on item: <span className="font-mono-tabular font-semibold">{reportCounts[r.targetKey] || 1}</span> · Status: {r.status}
                     {r.note ? ` · "${r.note}"` : ''}
                   </p>
@@ -1388,7 +1388,7 @@ export const AdminPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleReportAction(r, 'dismiss')}
-                      className="px-2.5 py-1.5 rounded-lg border border-[#D4DCD7]"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#E8E3D5]"
                     >
                       {t('admin.dismiss')}
                     </button>
@@ -1425,20 +1425,20 @@ export const AdminPage: React.FC = () => {
       {tab === 'moderation' && (
         <div className="space-y-5">
           {/* Flagged Chat Alerts (Only flagged messages, never private unflagged chats) */}
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
+          <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-3">
             <h2 className="text-sm font-bold text-[#B91C1C]">Flagged Chat Alerts</h2>
             {flaggedChats.length === 0 ? (
-              <p className="text-xs text-[#5C6963]">No flagged messages.</p>
+              <p className="text-xs text-[#5E6B65]">No flagged messages.</p>
             ) : (
-              <div className="divide-y divide-[#F1F4F2]">
+              <div className="divide-y divide-[#EFECE2]">
                 {flaggedChats.map((fc) => (
                   <div key={fc.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#111916]">
+                      <p className="text-xs font-semibold text-[#18221E]">
                         {fc.userName} (ID: {fc.userNumericId}) · {fc.chatType} chat
                       </p>
                       <p className="text-sm text-[#B91C1C] mt-0.5">"{fc.messageText}"</p>
-                      <p className="text-[11px] text-[#5C6963]">
+                      <p className="text-[11px] text-[#5E6B65]">
                         Matched: {fc.matchedKeywords.join(', ')} · {fc.status}
                       </p>
                     </div>
@@ -1462,7 +1462,7 @@ export const AdminPage: React.FC = () => {
                               prev.map((x) => (x.id === fc.id ? { ...x, status: 'reviewed' } : x))
                             );
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-[#D4DCD7] text-xs font-medium min-h-[34px]"
+                          className="px-3 py-1.5 rounded-lg border border-[#E8E3D5] text-xs font-medium min-h-[34px]"
                         >
                           Mark Reviewed
                         </button>
@@ -1475,13 +1475,13 @@ export const AdminPage: React.FC = () => {
           </div>
 
           {/* Keyword List Editor */}
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-4">
+          <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[#111916]">Moderation Keywords (ML / Manglish / EN)</h2>
+              <h2 className="text-sm font-bold text-[#18221E]">Moderation Keywords (ML / Manglish / EN)</h2>
               <button
                 type="button"
                 onClick={handleSeedKeywords}
-                className="px-3 py-1.5 rounded-lg bg-[#0B5D46]/10 text-[#0B5D46] text-xs font-semibold"
+                className="px-3 py-1.5 rounded-lg bg-[#0B5345]/10 text-[#0B5345] text-xs font-semibold"
               >
                 {t('admin.seedDefaults')}
               </button>
@@ -1494,14 +1494,14 @@ export const AdminPage: React.FC = () => {
                 placeholder="Phrase..."
                 value={newKeyword.phrase}
                 onChange={(e) => setNewKeyword({ ...newKeyword, phrase: e.target.value })}
-                className="sm:col-span-2 rounded-xl border border-[#D4DCD7] px-3 py-2 text-xs min-h-[40px]"
+                className="sm:col-span-2 rounded-xl border border-[#E8E3D5] px-3 py-2 text-xs min-h-[40px]"
               />
               <select
                 value={newKeyword.category}
                 onChange={(e) =>
                   setNewKeyword({ ...newKeyword, category: e.target.value as KeywordItem['category'] })
                 }
-                className="rounded-xl border border-[#D4DCD7] px-2.5 py-2 text-xs min-h-[40px]"
+                className="rounded-xl border border-[#E8E3D5] px-2.5 py-2 text-xs min-h-[40px]"
               >
                 <option value="sexual_contact">Sexual Contact</option>
                 <option value="illegal_deals">Illegal Deals</option>
@@ -1513,24 +1513,24 @@ export const AdminPage: React.FC = () => {
                 onChange={(e) =>
                   setNewKeyword({ ...newKeyword, language: e.target.value as KeywordItem['language'] })
                 }
-                className="rounded-xl border border-[#D4DCD7] px-2.5 py-2 text-xs min-h-[40px]"
+                className="rounded-xl border border-[#E8E3D5] px-2.5 py-2 text-xs min-h-[40px]"
               >
                 <option value="en">English</option>
               </select>
               <button
                 type="submit"
-                className="rounded-xl bg-[#0B5D46] text-white text-xs font-semibold min-h-[40px]"
+                className="rounded-xl bg-[#0B5345] text-white text-xs font-semibold min-h-[40px]"
               >
                 Add
               </button>
             </form>
 
-            <div className="divide-y divide-[#F1F4F2] max-h-64 overflow-y-auto">
+            <div className="divide-y divide-[#EFECE2] max-h-64 overflow-y-auto">
               {keywordsList.map((kw) => (
                 <div key={kw.id} className="py-2 flex items-center justify-between text-xs">
                   <div>
                     <span className="font-semibold">{kw.phrase}</span>{' '}
-                    <span className="text-[#5C6963]">
+                    <span className="text-[#5E6B65]">
                       ({kw.category} · {kw.language} · {kw.severity})
                     </span>
                   </div>
@@ -1550,13 +1550,13 @@ export const AdminPage: React.FC = () => {
           </div>
 
           {/* Moderation Log */}
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-2">
-            <h2 className="text-sm font-bold text-[#111916]">Moderation Log</h2>
-            <div className="divide-y divide-[#F1F4F2] max-h-64 overflow-y-auto text-xs">
+          <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-2">
+            <h2 className="text-sm font-bold text-[#18221E]">Moderation Log</h2>
+            <div className="divide-y divide-[#EFECE2] max-h-64 overflow-y-auto text-xs">
               {modLogs.map((log) => (
                 <div key={log.id} className="py-2">
                   <span className="font-semibold">{log.actionTaken}</span> · User {log.userNumericId || log.userId} · {log.contentType}
-                  {log.contentPreview && <p className="text-[#5C6963] truncate">{log.contentPreview}</p>}
+                  {log.contentPreview && <p className="text-[#5E6B65] truncate">{log.contentPreview}</p>}
                 </div>
               ))}
             </div>
@@ -1567,8 +1567,8 @@ export const AdminPage: React.FC = () => {
       {/* 6. Categories & XP/Threshold Settings */}
       {tab === 'categories' && (
         <div className="space-y-5">
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-4">
-            <h2 className="text-sm font-bold text-[#111916]">Categories Manager</h2>
+          <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#18221E]">Categories Manager</h2>
             <form onSubmit={handleAddCategory} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
               <input
                 type="text"
@@ -1576,7 +1576,7 @@ export const AdminPage: React.FC = () => {
                 placeholder="ID (e.g. events)"
                 value={newCategory.id}
                 onChange={(e) => setNewCategory({ ...newCategory, id: e.target.value })}
-                className="rounded-xl border border-[#D4DCD7] px-3 py-2 text-xs min-h-[40px]"
+                className="rounded-xl border border-[#E8E3D5] px-3 py-2 text-xs min-h-[40px]"
               />
               <input
                 type="text"
@@ -1584,7 +1584,7 @@ export const AdminPage: React.FC = () => {
                 placeholder="Category name (English)"
                 value={newCategory.en}
                 onChange={(e) => setNewCategory({ ...newCategory, en: e.target.value })}
-                className="rounded-xl border border-[#D4DCD7] px-3 py-2 text-xs min-h-[40px]"
+                className="rounded-xl border border-[#E8E3D5] px-3 py-2 text-xs min-h-[40px]"
               />
               <label className="flex items-center gap-2 text-xs px-2">
                 <input
@@ -1596,13 +1596,13 @@ export const AdminPage: React.FC = () => {
               </label>
               <button
                 type="submit"
-                className="rounded-xl bg-[#0B5D46] text-white text-xs font-semibold min-h-[40px]"
+                className="rounded-xl bg-[#0B5345] text-white text-xs font-semibold min-h-[40px]"
               >
                 Save Category
               </button>
             </form>
 
-            <div className="divide-y divide-[#F1F4F2]">
+            <div className="divide-y divide-[#EFECE2]">
               {categories.map((cat: CategoryItem) => (
                 <div key={cat.id} className="py-2 flex items-center justify-between text-xs">
                   <span>
@@ -1613,7 +1613,7 @@ export const AdminPage: React.FC = () => {
                     onClick={async () => {
                       await setDoc(doc(db, 'categories', cat.id), { ...cat, active: !cat.active });
                     }}
-                    className="px-2.5 py-1 rounded-lg border border-[#D4DCD7]"
+                    className="px-2.5 py-1 rounded-lg border border-[#E8E3D5]"
                   >
                     {cat.active ? 'Disable' : 'Enable'}
                   </button>
@@ -1622,11 +1622,11 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-4">
-            <h2 className="text-sm font-bold text-[#111916]">XP &amp; Auto-Ban Settings</h2>
+          <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#18221E]">XP &amp; Auto-Ban Settings</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
-                <label className="block text-[#5C6963] mb-1">XP per Post</label>
+                <label className="block text-[#5E6B65] mb-1">XP per Post</label>
                 <input
                   type="number"
                   min={0}
@@ -1636,11 +1636,11 @@ export const AdminPage: React.FC = () => {
                     setXpForm({ ...xpForm, xpPost: val });
                     if (settingsFeedback) setSettingsFeedback(null);
                   }}
-                  className="w-full rounded-xl border border-[#D4DCD7] px-3 py-2"
+                  className="w-full rounded-xl border border-[#E8E3D5] px-3 py-2"
                 />
               </div>
               <div>
-                <label className="block text-[#5C6963] mb-1">XP per Comment</label>
+                <label className="block text-[#5E6B65] mb-1">XP per Comment</label>
                 <input
                   type="number"
                   min={0}
@@ -1650,11 +1650,11 @@ export const AdminPage: React.FC = () => {
                     setXpForm({ ...xpForm, xpComment: val });
                     if (settingsFeedback) setSettingsFeedback(null);
                   }}
-                  className="w-full rounded-xl border border-[#D4DCD7] px-3 py-2"
+                  className="w-full rounded-xl border border-[#E8E3D5] px-3 py-2"
                 />
               </div>
               <div>
-                <label className="block text-[#5C6963] mb-1">XP Daily Login</label>
+                <label className="block text-[#5E6B65] mb-1">XP Daily Login</label>
                 <input
                   type="number"
                   min={0}
@@ -1664,11 +1664,11 @@ export const AdminPage: React.FC = () => {
                     setXpForm({ ...xpForm, xpDailyLogin: val });
                     if (settingsFeedback) setSettingsFeedback(null);
                   }}
-                  className="w-full rounded-xl border border-[#D4DCD7] px-3 py-2"
+                  className="w-full rounded-xl border border-[#E8E3D5] px-3 py-2"
                 />
               </div>
               <div>
-                <label className="block text-[#5C6963] mb-1">Auto-Ban Strikes</label>
+                <label className="block text-[#5E6B65] mb-1">Auto-Ban Strikes</label>
                 <input
                   type="number"
                   min={1}
@@ -1678,7 +1678,7 @@ export const AdminPage: React.FC = () => {
                     setXpForm({ ...xpForm, banThreshold: val });
                     if (settingsFeedback) setSettingsFeedback(null);
                   }}
-                  className="w-full rounded-xl border border-[#D4DCD7] px-3 py-2"
+                  className="w-full rounded-xl border border-[#E8E3D5] px-3 py-2"
                 />
               </div>
             </div>
@@ -1686,14 +1686,14 @@ export const AdminPage: React.FC = () => {
               type="button"
               disabled={savingSettings}
               onClick={handleSaveSettings}
-              className="px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] disabled:opacity-50 min-h-[40px] inline-flex items-center justify-center"
+              className="px-4 py-2 rounded-xl bg-[#0B5345] text-white text-xs font-semibold hover:bg-[#083F35] disabled:opacity-50 min-h-[40px] inline-flex items-center justify-center"
             >
               {savingSettings ? <CircleLoader size="xs" tone="light" /> : t('common.save')}
             </button>
             {settingsFeedback && (
               <p
                 className={`text-xs font-medium ${
-                  settingsFeedback.type === 'error' ? 'text-[#B91C1C]' : 'text-[#0B5D46]'
+                  settingsFeedback.type === 'error' ? 'text-[#B91C1C]' : 'text-[#0B5345]'
                 }`}
               >
                 {settingsFeedback.text}
@@ -1705,7 +1705,7 @@ export const AdminPage: React.FC = () => {
 
       {/* 7. Announcements */}
       {tab === 'announcements' && (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-4">
           <form onSubmit={handleCreateAnnouncement} className="space-y-3">
             <input
               type="text"
@@ -1713,7 +1713,7 @@ export const AdminPage: React.FC = () => {
               placeholder="Announcement title..."
               value={newAnnouncement.title}
               onChange={(e) => setNewAnnouncement({ ...newAnnouncement, title: e.target.value })}
-              className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm"
             />
             <textarea
               required
@@ -1721,22 +1721,22 @@ export const AdminPage: React.FC = () => {
               placeholder="Announcement message..."
               value={newAnnouncement.message}
               onChange={(e) => setNewAnnouncement({ ...newAnnouncement, message: e.target.value })}
-              className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold min-h-[40px]"
+              className="px-4 py-2.5 rounded-xl bg-[#0B5345] text-white text-xs font-semibold min-h-[40px]"
             >
               Publish Announcement
             </button>
           </form>
 
-          <div className="divide-y divide-[#F1F4F2]">
+          <div className="divide-y divide-[#EFECE2]">
             {announcements.map((a: Announcement) => (
               <div key={a.id} className="py-2.5 flex items-center justify-between text-xs">
                 <div>
                   <p className="font-semibold">{a.title}</p>
-                  <p className="text-[#5C6963]">{a.message}</p>
+                  <p className="text-[#5E6B65]">{a.message}</p>
                 </div>
                 <button
                   type="button"
@@ -1783,9 +1783,9 @@ export const AdminPage: React.FC = () => {
         return (
           <div className="space-y-5">
             {/* Currently Muted Members */}
-            <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
+            <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#111916] flex items-center gap-2">
+                <h2 className="text-sm font-bold text-[#18221E] flex items-center gap-2">
                   <VolumeX className="w-4 h-4 text-[#B91C1C]" />
                   <span>
                     {t('admin.mutedMembersTitle')} ({mutedMembers.length})
@@ -1794,21 +1794,21 @@ export const AdminPage: React.FC = () => {
               </div>
 
               {mutedMembers.length === 0 ? (
-                <p className="text-xs text-[#5C6963]">{t('admin.noMutedMembers')}</p>
+                <p className="text-xs text-[#5E6B65]">{t('admin.noMutedMembers')}</p>
               ) : (
-                <div className="divide-y divide-[#F1F4F2]">
+                <div className="divide-y divide-[#EFECE2]">
                   {mutedMembers.map((u) => (
                     <div key={u.uid} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#111916]">{u.name}</span>
-                        <span className="font-mono-tabular text-[#5C6963]">#{u.numericId}</span>
+                        <span className="font-semibold text-[#18221E]">{u.name}</span>
+                        <span className="font-mono-tabular text-[#5E6B65]">#{u.numericId}</span>
                         {renderMuteBadge(u)}
                       </div>
                       <button
                         type="button"
                         disabled={muteSubmitting}
                         onClick={() => void executeGroupMute(u, 'unmute')}
-                        className="px-3 py-1.5 rounded-lg bg-[#0B5D46] text-white font-semibold hover:bg-[#094B38] disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-lg bg-[#0B5345] text-white font-semibold hover:bg-[#083F35] disabled:opacity-50"
                       >
                         {t('admin.unmuteGroup')}
                       </button>
@@ -1819,16 +1819,16 @@ export const AdminPage: React.FC = () => {
             </div>
 
             {/* All Members Mute Control */}
-            <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
-              <h2 className="text-sm font-bold text-[#111916]">{t('admin.groupMembersTitle')}</h2>
+            <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-3">
+              <h2 className="text-sm font-bold text-[#18221E]">{t('admin.groupMembersTitle')}</h2>
               <input
                 type="search"
                 value={groupUserSearch}
                 onChange={(e) => setGroupUserSearch(e.target.value)}
                 placeholder="Search member by name, email, or 5-digit ID..."
-                className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[42px]"
+                className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm min-h-[42px]"
               />
-              <div className="divide-y divide-[#F1F4F2] max-h-80 overflow-y-auto">
+              <div className="divide-y divide-[#EFECE2] max-h-80 overflow-y-auto">
                 {filteredGroupUsers.map((u) => {
                   const isMuted = isUserCurrentlyMutedInGroup(u);
                   const isSelf = firebaseUser?.uid === u.uid;
@@ -1836,11 +1836,11 @@ export const AdminPage: React.FC = () => {
                   return (
                     <div key={u.uid} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="min-w-0 flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#111916]">{u.name}</span>
-                        <span className="font-mono-tabular text-[#5C6963]">#{u.numericId}</span>
-                        <span className="font-mono-tabular text-[#5C6963]">Lv{u.level || 1}</span>
+                        <span className="font-semibold text-[#18221E]">{u.name}</span>
+                        <span className="font-mono-tabular text-[#5E6B65]">#{u.numericId}</span>
+                        <span className="font-mono-tabular text-[#5E6B65]">Lv{u.level || 1}</span>
                         {canSendGroupImg && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0B5D46] text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0B5345] text-[10px] font-semibold">
                             {t('admin.groupImageAllowedBadge')}
                           </span>
                         )}
@@ -1852,8 +1852,8 @@ export const AdminPage: React.FC = () => {
                           onClick={() => void handleToggleGroupImagePermission(u)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold ${
                             canSendGroupImg
-                              ? 'bg-[#ECFDF5] text-[#0B5D46] border border-[#A7F3D0] hover:bg-[#D1FAE5]'
-                              : 'border border-[#D4DCD7] text-[#111916] hover:bg-[#F7F8F6]'
+                              ? 'bg-[#ECFDF5] text-[#0B5345] border border-[#A7F3D0] hover:bg-[#D1FAE5]'
+                              : 'border border-[#E8E3D5] text-[#18221E] hover:bg-[#FAF8F2]'
                           }`}
                         >
                           {canSendGroupImg ? (
@@ -1873,8 +1873,8 @@ export const AdminPage: React.FC = () => {
                           onClick={() => handleGroupMuteButton(u)}
                           className={`px-3 py-1.5 rounded-lg font-semibold disabled:opacity-40 ${
                             isMuted
-                              ? 'bg-[#0B5D46] text-white hover:bg-[#094B38]'
-                              : 'border border-[#D4DCD7] text-[#111916] hover:bg-[#F7F8F6]'
+                              ? 'bg-[#0B5345] text-white hover:bg-[#083F35]'
+                              : 'border border-[#E8E3D5] text-[#18221E] hover:bg-[#FAF8F2]'
                           }`}
                         >
                           {isMuted ? t('admin.unmuteGroup') : t('admin.muteGroup')}
@@ -1887,10 +1887,10 @@ export const AdminPage: React.FC = () => {
             </div>
 
             {/* Recent Group Messages */}
-            <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
+            <div className="bg-white border border-[#E8E3D5] rounded-2xl p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#111916]">{t('admin.recentMessagesTitle')}</h2>
-                <span className="text-[11px] font-mono-tabular text-[#5C6963]">
+                <h2 className="text-sm font-bold text-[#18221E]">{t('admin.recentMessagesTitle')}</h2>
+                <span className="text-[11px] font-mono-tabular text-[#5E6B65]">
                   {groupMessages.length}
                 </span>
               </div>
@@ -1899,7 +1899,7 @@ export const AdminPage: React.FC = () => {
                 value={groupMsgSearch}
                 onChange={(e) => setGroupMsgSearch(e.target.value)}
                 placeholder={t('admin.filterMessagesPlaceholder')}
-                className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[42px]"
+                className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm min-h-[42px]"
               />
               {(() => {
                 const needle = groupMsgSearch.trim().toLowerCase();
@@ -1914,10 +1914,10 @@ export const AdminPage: React.FC = () => {
                   );
                 });
                 if (filteredMessages.length === 0) {
-                  return <p className="text-xs text-[#5C6963] py-2">{t('admin.noMatchingMessages')}</p>;
+                  return <p className="text-xs text-[#5E6B65] py-2">{t('admin.noMatchingMessages')}</p>;
                 }
                 return (
-                  <div className="divide-y divide-[#F1F4F2] max-h-[460px] overflow-y-auto">
+                  <div className="divide-y divide-[#EFECE2] max-h-[460px] overflow-y-auto">
                     {filteredMessages.map((m) => {
                       const senderUser = users.find((u) => u.uid === m.senderId);
                       const isMuted = senderUser ? isUserCurrentlyMutedInGroup(senderUser) : false;
@@ -1930,13 +1930,13 @@ export const AdminPage: React.FC = () => {
                         <div key={m.id} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="break-words">
-                              <span className="font-semibold text-[#111916]">{senderLabel}</span>
+                              <span className="font-semibold text-[#18221E]">{senderLabel}</span>
                               {m.senderNumericId && (
-                                <span className="ml-1.5 font-mono-tabular text-[#5C6963]">
+                                <span className="ml-1.5 font-mono-tabular text-[#5E6B65]">
                                   #{m.senderNumericId}
                                 </span>
                               )}
-                              <span className="text-[#111916]">
+                              <span className="text-[#18221E]">
                                 : {m.text || (m.imageUrl ? '[Photo]' : '')}
                               </span>
                             </div>
@@ -1944,7 +1944,7 @@ export const AdminPage: React.FC = () => {
                               <img
                                 src={m.imageUrl}
                                 alt={t('chat.sharedPhotoAlt')}
-                                className="h-14 w-14 rounded-lg object-cover border border-[#E4E8E5]"
+                                className="h-14 w-14 rounded-lg object-cover border border-[#E8E3D5]"
                               />
                             )}
                             {senderUser && renderMuteBadge(senderUser)}
@@ -1957,8 +1957,8 @@ export const AdminPage: React.FC = () => {
                                 onClick={() => handleGroupMuteButton(senderUser)}
                                 className={`px-2.5 py-1.5 rounded-lg font-semibold min-h-[34px] disabled:opacity-40 ${
                                   isMuted
-                                    ? 'bg-[#0B5D46] text-white'
-                                    : 'border border-[#D4DCD7] hover:bg-[#F7F8F6]'
+                                    ? 'bg-[#0B5345] text-white'
+                                    : 'border border-[#E8E3D5] hover:bg-[#FAF8F2]'
                                 }`}
                               >
                                 {isMuted ? t('admin.unmuteGroup') : t('admin.muteGroup')}
@@ -2000,14 +2000,14 @@ export const AdminPage: React.FC = () => {
       {/* Mute Duration Modal */}
       {muteModalUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E4E8E5] p-5 space-y-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E8E3D5] p-5 space-y-4">
             <div className="flex items-center gap-2 text-[#B91C1C]">
               <VolumeX className="w-5 h-5" />
-              <h3 className="text-base font-bold text-[#111916]">
+              <h3 className="text-base font-bold text-[#18221E]">
                 {t('admin.muteModalTitle')}: {muteModalUser.name}
               </h3>
             </div>
-            <p className="text-xs text-[#5C6963]">{t('admin.selectMuteDuration')}</p>
+            <p className="text-xs text-[#5E6B65]">{t('admin.selectMuteDuration')}</p>
 
             <div className="grid grid-cols-3 gap-2 text-xs">
               {([
@@ -2029,8 +2029,8 @@ export const AdminPage: React.FC = () => {
                     muteDurationChoice === opt.id
                       ? opt.id === 'lifetime'
                         ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
-                        : 'bg-[#0B5D46] text-white border-[#0B5D46]'
-                      : 'border-[#D4DCD7] text-[#111916] hover:bg-[#F7F8F6]'
+                        : 'bg-[#0B5345] text-white border-[#0B5345]'
+                      : 'border-[#E8E3D5] text-[#18221E] hover:bg-[#FAF8F2]'
                   } ${opt.id === 'lifetime' ? 'col-span-3' : ''}`}
                 >
                   {opt.label}
@@ -2043,7 +2043,7 @@ export const AdminPage: React.FC = () => {
                 type="button"
                 disabled={muteSubmitting}
                 onClick={() => setMuteModalUser(null)}
-                className="px-4 py-2 rounded-xl border border-[#D4DCD7] text-xs font-semibold text-[#5C6963] min-h-[40px]"
+                className="px-4 py-2 rounded-xl border border-[#E8E3D5] text-xs font-semibold text-[#5E6B65] min-h-[40px]"
               >
                 {t('common.cancel')}
               </button>

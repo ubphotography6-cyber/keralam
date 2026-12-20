@@ -24,13 +24,27 @@ function loadCorsImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function renderSquarePng(img: HTMLImageElement, size: number, paddingRatio = 0, bgColor?: string): string {
+function renderSquarePng(
+  img: HTMLImageElement,
+  size: number,
+  paddingRatio = 0,
+  bgColor?: string,
+  clipCircle = false
+): string {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     throw new Error('Canvas 2D context unavailable');
+  }
+
+  ctx.save();
+  if (clipCircle) {
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
   }
 
   if (bgColor) {
@@ -49,6 +63,7 @@ function renderSquarePng(img: HTMLImageElement, size: number, paddingRatio = 0, 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, sx, sy, side, side, pad, pad, targetSize, targetSize);
+  ctx.restore();
 
   return canvas.toDataURL('image/png');
 }
@@ -106,10 +121,10 @@ export async function syncPwaBrandingAssets(branding: BrandingSettings): Promise
   try {
     const img = await loadCorsImage(absoluteLogoUrl);
     if (syncToken !== latestSyncToken) return;
-    apple180 = renderSquarePng(img, 180, 0, '#FFFFFF');
-    icon192 = renderSquarePng(img, 192, 0);
-    icon512 = renderSquarePng(img, 512, 0);
-    maskable512 = renderSquarePng(img, 512, 0.12, '#0B5D46');
+    apple180 = renderSquarePng(img, 180, 0.04, '#085541', false);
+    icon192 = renderSquarePng(img, 192, 0, undefined, true);
+    icon512 = renderSquarePng(img, 512, 0, undefined, true);
+    maskable512 = renderSquarePng(img, 512, 0.1, '#085541', false);
   } catch {
     // Fallback to direct logo URL when cross-origin image cannot be read on canvas
   }
@@ -125,8 +140,8 @@ export async function syncPwaBrandingAssets(branding: BrandingSettings): Promise
     name: siteName,
     short_name: shortName,
     description: 'Community platform for Kerala.',
-    theme_color: '#0B5D46',
-    background_color: '#F7F8F6',
+    theme_color: '#085541',
+    background_color: '#FAF8F2',
     display: 'standalone',
     start_url: `${origin}/`,
     scope: `${origin}/`,

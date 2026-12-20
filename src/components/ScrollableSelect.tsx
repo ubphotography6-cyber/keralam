@@ -67,19 +67,19 @@ export const ScrollableSelect: React.FC<ScrollableSelectProps> = ({
         onClick={() => {
           if (!disabled) setOpen((prev) => !prev);
         }}
-        className={`w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[44px] flex items-center justify-between gap-2 text-left transition-colors ${
+        className={`w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm min-h-[44px] flex items-center justify-between gap-2 text-left transition-colors ${
           disabled
-            ? 'bg-[#F7F8F6] text-[#5C6963] cursor-not-allowed'
+            ? 'bg-[#FAF8F2] text-[#5E6B65] cursor-not-allowed'
             : open
-            ? 'bg-white border-[#0B5D46] text-[#111916]'
-            : 'bg-white text-[#111916] hover:border-[#0B5D46]/60'
+            ? 'bg-white border-[#0B5345] text-[#18221E]'
+            : 'bg-white text-[#18221E] hover:border-[#0B5345]/60'
         }`}
       >
-        <span className={`truncate ${selected ? 'text-[#111916]' : 'text-[#5C6963]'}`}>
+        <span className={`truncate ${selected ? 'text-[#18221E]' : 'text-[#5E6B65]'}`}>
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-[#5C6963] shrink-0 transition-transform ${
+          className={`w-4 h-4 text-[#5E6B65] shrink-0 transition-transform ${
             open ? 'rotate-180' : ''
           }`}
         />
@@ -89,7 +89,7 @@ export const ScrollableSelect: React.FC<ScrollableSelectProps> = ({
         <div
           ref={listRef}
           role="listbox"
-          className="mt-1.5 w-full rounded-xl border border-[#D4DCD7] bg-white shadow-sm max-h-56 overflow-y-auto overscroll-contain touch-pan-y divide-y divide-[#F1F4F2]"
+          className="mt-1.5 w-full rounded-xl border border-[#E8E3D5] bg-white shadow-sm max-h-56 overflow-y-auto overscroll-contain touch-pan-y divide-y divide-[#EFECE2]"
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -105,12 +105,12 @@ export const ScrollableSelect: React.FC<ScrollableSelectProps> = ({
                 }}
                 className={`w-full px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 min-h-[44px] transition-colors ${
                   isSelected
-                    ? 'bg-[#0B5D46]/10 text-[#0B5D46] font-semibold'
-                    : 'text-[#111916] hover:bg-[#F7F8F6]'
+                    ? 'bg-[#0B5345]/10 text-[#0B5345] font-semibold'
+                    : 'text-[#18221E] hover:bg-[#FAF8F2]'
                 }`}
               >
                 <span className="truncate">{opt.label}</span>
-                {isSelected && <Check className="w-4 h-4 text-[#0B5D46] shrink-0" />}
+                {isSelected && <Check className="w-4 h-4 text-[#0B5345] shrink-0" />}
               </button>
             );
           })}

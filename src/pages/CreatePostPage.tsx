@@ -43,17 +43,12 @@ export const CreatePostPage: React.FC = () => {
   } = useAuth();
 
   const activeCategories = categories.filter((c) => c.active);
+  const nonJobCategories = activeCategories.filter((c) => !c.isJob && c.id !== 'job');
+  const defaultCategoryId = nonJobCategories[0]?.id || activeCategories[0]?.id || 'general';
 
-  const [categoryId, setCategoryId] = useState(activeCategories[0]?.id || 'general');
+  const [existingCategoryId, setExistingCategoryId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-
-  // Job-specific fields
-  const [jobTitle, setJobTitle] = useState('');
-  const [jobLocation, setJobLocation] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
-  const [contactWhatsapp, setContactWhatsapp] = useState('');
 
   // Admin-only custom link button fields
   const [linkButtonLabel, setLinkButtonLabel] = useState('');
@@ -70,8 +65,6 @@ export const CreatePostPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const selectedCategory = categories.find((c) => c.id === categoryId);
-  const isJobPost = Boolean(selectedCategory?.isJob || categoryId === 'job');
   const [cloudinaryReady, setCloudinaryReady] = useState<boolean>(() => isCloudinaryConfigured());
 
   useEffect(() => {
@@ -92,21 +85,16 @@ export const CreatePostPage: React.FC = () => {
           navigate('/');
           return;
         }
-        setCategoryId(data.categoryId);
+        setExistingCategoryId(data.categoryId || null);
         setTitle(data.title);
-        setDescription(data.description);
-        setJobTitle(data.jobTitle || '');
-        setJobLocation(data.jobLocation || '');
-        setContactEmail(data.contactEmail || '');
-        setContactPhone(data.contactPhone || '');
-        setContactWhatsapp(data.contactWhatsapp || '');
+        setDescription(data.description || '');
         setLinkButtonLabel(data.linkButtonLabel || '');
         setLinkButtonUrl(data.linkButtonUrl || '');
         setOriginalAuthorId(data.authorId);
         setExistingImages(data.images || []);
       })
       .catch((err) => handleFirestoreError(err, OperationType.GET, `posts/${postId}`));
-  }, [postId, firebaseUser?.uid, isAdmin, navigate]);
+  }, [postId, firebaseUser?.uid, isAdmin, navigate, defaultCategoryId]);
 
   const handleSelectImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -167,12 +155,7 @@ export const CreatePostPage: React.FC = () => {
     // Only admin has permission to post links
     if (!isAdmin) {
       const hasUrlPattern = /(https?:\/\/|www\.)\S+/i;
-      if (
-        hasUrlPattern.test(title) ||
-        hasUrlPattern.test(description) ||
-        hasUrlPattern.test(jobTitle) ||
-        hasUrlPattern.test(jobLocation)
-      ) {
+      if (hasUrlPattern.test(title) || hasUrlPattern.test(description)) {
         setErrorMsg(t('createPost.linksAdminOnlyError'));
         return;
       }
@@ -205,24 +188,18 @@ export const CreatePostPage: React.FC = () => {
       }
     }
 
-    // Validate Job required fields
-    if (isJobPost) {
-      const hasContact =
-        contactEmail.trim().length >= 3 ||
-        contactPhone.trim().length >= 5 ||
-        contactWhatsapp.trim().length >= 5;
-      if (!jobTitle.trim() || !jobLocation.trim() || !description.trim()) {
-        setErrorMsg(t('createPost.contactValidationError'));
-        return;
-      }
-      if (!hasContact) {
-        setErrorMsg(t('createPost.contactValidationError'));
-        return;
-      }
+    if (
+      !title.trim() &&
+      !description.trim() &&
+      existingImages.length === 0 &&
+      pendingImages.length === 0
+    ) {
+      setErrorMsg(t('common.errorGeneric'));
+      return;
     }
 
     // Client-side moderation check (first layer before server Cloud Function)
-    const combinedText = `${title} ${description} ${jobTitle} ${jobLocation}`;
+    const combinedText = `${title} ${description}`.trim();
     const modResult = evaluateTextModeration(combinedText, keywords);
     if (modResult.flagged) {
       // Log moderation attempt and record strike
@@ -265,19 +242,21 @@ export const CreatePostPage: React.FC = () => {
         uploadedImages = [...uploadedImages, ...uploads];
       }
 
+      const resolvedCategoryId = existingCategoryId || defaultCategoryId;
+
       if (isEditing && postId) {
         const editPayload: Record<string, unknown> = {
-          categoryId,
+          categoryId: resolvedCategoryId,
           district: 'kerala',
-          title: (isJobPost && !title.trim() ? jobTitle : title).trim(),
+          title: title.trim(),
           description: description.trim(),
           images: uploadedImages,
-          isJob: isJobPost,
-          jobTitle: isJobPost ? jobTitle.trim() : '',
-          jobLocation: isJobPost ? jobLocation.trim() : '',
-          contactEmail: isJobPost ? contactEmail.trim() : '',
-          contactPhone: isJobPost ? contactPhone.trim() : '',
-          contactWhatsapp: isJobPost ? contactWhatsapp.trim() : '',
+          isJob: false,
+          jobTitle: '',
+          jobLocation: '',
+          contactEmail: '',
+          contactPhone: '',
+          contactWhatsapp: '',
           updatedAt: serverTimestamp(),
         };
         if (!originalAuthorId || originalAuthorId === firebaseUser.uid) {
@@ -302,17 +281,17 @@ export const CreatePostPage: React.FC = () => {
         authorNumericId: profile.numericId,
         authorAvatar: profile.avatarUrl || '',
         authorLevel: profile.level || 1,
-        categoryId,
+        categoryId: resolvedCategoryId,
         district: 'kerala',
-        title: (isJobPost && !title.trim() ? jobTitle : title).trim(),
+        title: title.trim(),
         description: description.trim(),
         images: uploadedImages,
-        isJob: isJobPost,
-        jobTitle: isJobPost ? jobTitle.trim() : '',
-        jobLocation: isJobPost ? jobLocation.trim() : '',
-        contactEmail: isJobPost ? contactEmail.trim() : '',
-        contactPhone: isJobPost ? contactPhone.trim() : '',
-        contactWhatsapp: isJobPost ? contactWhatsapp.trim() : '',
+        isJob: false,
+        jobTitle: '',
+        jobLocation: '',
+        contactEmail: '',
+        contactPhone: '',
+        contactWhatsapp: '',
         ...(isAdmin
           ? {
               linkButtonUrl: cleanLinkUrl,
@@ -352,30 +331,30 @@ export const CreatePostPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="w-full max-w-3xl mx-auto min-w-0">
       <div className="mb-4 flex items-center gap-3">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#E4E8E5] bg-white text-[#111916]"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#E8E3D5] bg-white text-[#18221E]"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-bold text-[#111916]">
+        <h1 className="text-xl font-bold text-[#18221E]">
           {isEditing ? t('createPost.editTitle') : t('createPost.title')}
         </h1>
       </div>
 
       {!canCreatePost && profile ? (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-6 md:p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#0B5D46]/10 text-[#0B5D46] flex items-center justify-center mx-auto">
+        <div className="bg-white border border-[#E8E3D5] rounded-2xl p-6 md:p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#0B5345]/10 text-[#0B5345] flex items-center justify-center mx-auto">
             <Lock className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111916]">
+            <h2 className="text-base font-bold text-[#18221E]">
               {t('createPost.minLevelTitle', { required: MIN_POST_LEVEL })}
             </h2>
-            <p className="text-sm text-[#5C6963] max-w-md mx-auto leading-relaxed">
+            <p className="text-sm text-[#5E6B65] max-w-md mx-auto leading-relaxed">
               {t('createPost.minLevelDesc', {
                 current: currentLevel,
                 required: MIN_POST_LEVEL,
@@ -383,22 +362,22 @@ export const CreatePostPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="max-w-xs mx-auto bg-[#F7F8F6] border border-[#E4E8E5] rounded-xl p-3.5 space-y-2 text-left">
+          <div className="max-w-xs mx-auto bg-[#FAF8F2] border border-[#E8E3D5] rounded-xl p-3.5 space-y-2 text-left">
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-[#0B5D46]">Lv{currentLevel}</span>
-              <span className="font-mono-tabular text-[#5C6963]">
+              <span className="text-[#0B5345]">Lv{currentLevel}</span>
+              <span className="font-mono-tabular text-[#5E6B65]">
                 {profile.xp || 0} XP · Target Lv{MIN_POST_LEVEL}
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-white border border-[#E4E8E5] overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-white border border-[#E8E3D5] overflow-hidden">
               <div
-                className="h-full bg-[#0B5D46] transition-all"
+                className="h-full bg-[#0B5345] transition-all"
                 style={{ width: `${Math.min(100, (currentLevel / MIN_POST_LEVEL) * 100)}%` }}
               />
             </div>
           </div>
 
-          <p className="text-xs text-[#5C6963] max-w-md mx-auto">
+          <p className="text-xs text-[#5E6B65] max-w-md mx-auto">
             {t('createPost.minLevelHint')}
           </p>
 
@@ -406,14 +385,14 @@ export const CreatePostPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/daily-tasks')}
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0B5D46] text-white text-sm font-semibold hover:bg-[#094B38] min-h-[44px]"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0B5345] text-white text-sm font-semibold hover:bg-[#083F35] min-h-[44px]"
             >
               {t('dailyTasks.earnXpCta')}
             </button>
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-[#D4DCD7] bg-white text-sm font-semibold text-[#111916] hover:bg-[#F7F8F6] min-h-[44px]"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-[#E8E3D5] bg-white text-sm font-semibold text-[#18221E] hover:bg-[#FAF8F2] min-h-[44px]"
             >
               {t('createPost.backToFeed')}
             </button>
@@ -422,7 +401,7 @@ export const CreatePostPage: React.FC = () => {
       ) : (
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-[#E4E8E5] rounded-2xl p-5 md:p-6 space-y-5"
+        className="bg-white border border-[#E8E3D5] rounded-2xl p-5 md:p-6 space-y-5"
       >
         {errorMsg && (
           <div className="p-3.5 rounded-xl bg-[#FEF2F2] text-[#B91C1C] text-xs flex items-start gap-2.5">
@@ -432,135 +411,46 @@ export const CreatePostPage: React.FC = () => {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-[#111916] mb-1.5">
-            {t('createPost.category')} *
-          </label>
-          <select
-            required
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-sm min-h-[44px] focus:outline-none focus:border-[#0B5D46]"
-          >
-            {activeCategories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.en}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[#111916] mb-1.5">
-            {t('createPost.postTitle')} *
+          <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+            {t('createPost.postTitle')} ({t('common.optional')})
           </label>
           <input
             type="text"
-            required={!isJobPost}
             maxLength={160}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t('createPost.postTitlePlaceholder')}
-            className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-sm min-h-[44px] focus:outline-none focus:border-[#0B5D46]"
+            className="w-full rounded-xl border border-[#E8E3D5] px-4 py-2.5 text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
           />
         </div>
 
-        {/* Job-Specific Required Fields */}
-        {isJobPost && (
-          <div className="p-4 rounded-2xl bg-[#F7F8F6] border border-[#E4E8E5] space-y-4">
-            <h2 className="text-sm font-semibold text-[#0B5D46]">{t('feed.jobDetails')}</h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#111916] mb-1">
-                  {t('createPost.jobTitle')} *
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={160}
-                  value={jobTitle}
-                  onChange={(e) => setJobTitle(e.target.value)}
-                  placeholder={t('createPost.jobTitlePlaceholder')}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#111916] mb-1">
-                  {t('createPost.jobLocation')} *
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={160}
-                  value={jobLocation}
-                  onChange={(e) => setJobLocation(e.target.value)}
-                  placeholder={t('createPost.jobLocationPlaceholder')}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2.5 pt-1">
-              <p className="text-xs font-medium text-[#111916]">{t('createPost.contactHeading')}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input
-                  type="email"
-                  maxLength={160}
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder={t('createPost.contactEmail')}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3 py-2.5 text-xs min-h-[42px]"
-                />
-                <input
-                  type="tel"
-                  maxLength={30}
-                  value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder={t('createPost.contactPhone')}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3 py-2.5 text-xs min-h-[42px]"
-                />
-                <input
-                  type="tel"
-                  maxLength={30}
-                  value={contactWhatsapp}
-                  onChange={(e) => setContactWhatsapp(e.target.value)}
-                  placeholder={t('createPost.contactWhatsapp')}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3 py-2.5 text-xs min-h-[42px]"
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
         <div>
-          <label className="block text-sm font-medium text-[#111916] mb-1.5">
-            {isJobPost ? t('createPost.jobDescription') : t('createPost.description')} *
+          <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+            {t('createPost.description')} ({t('common.optional')})
           </label>
           <textarea
-            required
             rows={5}
             maxLength={3000}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('createPost.descriptionPlaceholder')}
-            className="w-full rounded-xl border border-[#D4DCD7] px-4 py-3 text-sm focus:outline-none focus:border-[#0B5D46]"
+            className="w-full rounded-xl border border-[#E8E3D5] px-4 py-3 text-sm focus:outline-none focus:border-[#0B5345]"
           />
         </div>
 
         {/* Admin-Only Custom Link Button */}
         {isAdmin && (
-          <div className="p-4 rounded-2xl bg-[#ECFDF5]/60 border border-[#0B5D46]/25 space-y-3">
+          <div className="p-4 rounded-2xl bg-[#ECFDF5]/60 border border-[#0B5345]/25 space-y-3">
             <div className="space-y-0.5">
-              <h2 className="text-sm font-semibold text-[#0B5D46] flex items-center gap-1.5">
+              <h2 className="text-sm font-semibold text-[#0B5345] flex items-center gap-1.5">
                 <ExternalLink className="w-4 h-4" />
                 <span>{t('createPost.customLinkHeading')}</span>
               </h2>
-              <p className="text-xs text-[#5C6963]">{t('createPost.customLinkHint')}</p>
+              <p className="text-xs text-[#5E6B65]">{t('createPost.customLinkHint')}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#111916] mb-1">
+                <label className="block text-xs font-medium text-[#18221E] mb-1">
                   {t('createPost.linkButtonLabel')}
                 </label>
                 <input
@@ -569,11 +459,11 @@ export const CreatePostPage: React.FC = () => {
                   value={linkButtonLabel}
                   onChange={(e) => setLinkButtonLabel(e.target.value)}
                   placeholder={t('createPost.linkButtonLabelPlaceholder')}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
+                  className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#111916] mb-1">
+                <label className="block text-xs font-medium text-[#18221E] mb-1">
                   {t('createPost.linkButtonUrl')}
                 </label>
                 <input
@@ -582,7 +472,7 @@ export const CreatePostPage: React.FC = () => {
                   value={linkButtonUrl}
                   onChange={(e) => setLinkButtonUrl(e.target.value)}
                   placeholder={t('createPost.linkButtonUrlPlaceholder')}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
+                  className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
                 />
               </div>
             </div>
@@ -592,21 +482,21 @@ export const CreatePostPage: React.FC = () => {
         {/* Image Uploader with <=90KB High-Quality Compression */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-[#111916]">
+            <label className="text-sm font-medium text-[#18221E]">
               {t('createPost.images')} ({t('common.optional')})
             </label>
-            <span className="text-xs text-[#5C6963]">Max 5 · ≤ 90 KB</span>
+            <span className="text-xs text-[#5E6B65]">Max 5 · ≤ 90 KB</span>
           </div>
 
           {!cloudinaryReady && (
-            <p className="text-xs text-[#B47B1E] bg-[#FEFCE8] border border-[#FDE68A] rounded-xl p-3">
+            <p className="text-xs text-[#B5840E] bg-[#FEFCE8] border border-[#FDE68A] rounded-xl p-3">
               {t('createPost.cloudinaryMissing')}
             </p>
           )}
 
           <div className="flex flex-wrap gap-3">
             {existingImages.map((img, i) => (
-              <div key={img.public_id} className="relative w-24 h-24 rounded-xl overflow-hidden border border-[#E4E8E5]">
+              <div key={img.public_id} className="relative w-24 h-24 rounded-xl overflow-hidden border border-[#E8E3D5]">
                 <img src={img.secure_url} alt="" className="w-full h-full object-cover" />
                 <button
                   type="button"
@@ -619,7 +509,7 @@ export const CreatePostPage: React.FC = () => {
             ))}
 
             {pendingImages.map((img, i) => (
-              <div key={img.previewUrl} className="relative w-24 h-24 rounded-xl overflow-hidden border border-[#E4E8E5]">
+              <div key={img.previewUrl} className="relative w-24 h-24 rounded-xl overflow-hidden border border-[#E8E3D5]">
                 <img src={img.previewUrl} alt="" className="w-full h-full object-cover" />
                 <span className="absolute bottom-1 left-1 bg-black/70 text-white text-[10px] font-mono-tabular px-1.5 py-0.5 rounded">
                   {img.sizeKB} KB
@@ -635,7 +525,7 @@ export const CreatePostPage: React.FC = () => {
             ))}
 
             {existingImages.length + pendingImages.length < 5 && (
-              <label className="w-24 h-24 rounded-xl border border-dashed border-[#CBD5CF] hover:border-[#0B5D46] flex flex-col items-center justify-center gap-1 cursor-pointer text-[#5C6963] hover:text-[#0B5D46] transition-colors">
+              <label className="w-24 h-24 rounded-xl border border-dashed border-[#DDD7C6] hover:border-[#0B5345] flex flex-col items-center justify-center gap-1 cursor-pointer text-[#5E6B65] hover:text-[#0B5345] transition-colors">
                 {compressing ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
@@ -659,7 +549,7 @@ export const CreatePostPage: React.FC = () => {
         <button
           type="submit"
           disabled={submitting || compressing}
-          className="w-full py-3 rounded-xl bg-[#0B5D46] text-white text-sm font-semibold hover:bg-[#094B38] disabled:opacity-50 min-h-[48px] flex items-center justify-center"
+          className="w-full py-3 rounded-xl bg-[#0B5345] text-white text-sm font-semibold hover:bg-[#083F35] disabled:opacity-50 min-h-[48px] flex items-center justify-center"
         >
           {submitting ? (
             <CircleLoader size="sm" tone="light" />

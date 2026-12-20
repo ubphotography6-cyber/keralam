@@ -27,6 +27,7 @@ import { ReportModal } from '../components/ReportModal';
 import { CircleLoader } from '../components/CircleLoader';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
 import { calculateLevelFromXp } from '../utils/moderation';
+import { getAvatarColorClass, getInitials } from '../utils/avatarColors';
 import type { Post } from '../types';
 
 const PAGE_SIZE = 10;
@@ -36,7 +37,6 @@ export const HomeFeedPage: React.FC = () => {
   const {
     firebaseUser,
     profile,
-    categories,
     blockedUserIds,
     blockedByUserIds,
     gamification,
@@ -50,7 +50,6 @@ export const HomeFeedPage: React.FC = () => {
   const [hasMore, setHasMore] = useState(true);
   const [lastDoc, setLastDoc] = useState<QueryDocumentSnapshot | null>(null);
 
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
@@ -92,7 +91,6 @@ export const HomeFeedPage: React.FC = () => {
         const constraints = [
           where('status', '==', 'active'),
           where('authorIsPrivate', '==', false),
-          ...(selectedCategory !== 'all' ? [where('categoryId', '==', selectedCategory)] : []),
           orderBy('createdAt', 'desc'),
           orderBy(documentId()),
           ...(reset || !lastDoc ? [] : [startAfter(lastDoc)]),
@@ -134,14 +132,14 @@ export const HomeFeedPage: React.FC = () => {
         setLoadingMore(false);
       }
     },
-    [firebaseUser, lastDoc, selectedCategory]
+    [firebaseUser, lastDoc]
   );
 
   useEffect(() => {
     setLastDoc(null);
     fetchPosts(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCategory, firebaseUser]);
+  }, [firebaseUser]);
 
   // Infinite scroll IntersectionObserver
   useEffect(() => {
@@ -258,22 +256,22 @@ export const HomeFeedPage: React.FC = () => {
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
+    <div className="w-full grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_270px] lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_368px] gap-4 lg:gap-6 items-start">
       {/* Left Main Feed Column */}
-      <div className="space-y-4 min-w-0">
+      <div className="space-y-4 min-w-0 w-full max-w-3xl mx-auto">
         {profile && !isProfileComplete(profile) && (
-          <div className="bg-white border border-[#0B5D46]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-white border border-[#D4AF37]/50 rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-[#111916]">
+              <p className="text-sm font-bold text-[#18221E]">
                 {t('profile.incompleteNoticeTitle')}
               </p>
-              <p className="text-xs text-[#5C6963] leading-relaxed">
+              <p className="text-xs text-[#5E6B65] leading-relaxed">
                 {t('profile.incompleteNoticeDesc')}
               </p>
             </div>
             <Link
               to="/complete-profile"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] shrink-0 min-h-[40px]"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#0B5345] text-white text-xs font-semibold hover:bg-[#083F35] shrink-0 min-h-[40px] transition-colors"
             >
               {t('profile.completeNow')}
             </Link>
@@ -283,87 +281,58 @@ export const HomeFeedPage: React.FC = () => {
         {profile && (
           <Link
             to="/daily-tasks"
-            className="lg:hidden bg-white border border-[#E4E8E5] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 hover:border-[#0B5D46]/40 transition-colors"
+            className="md:hidden bg-gradient-to-r from-[#0B5345] to-[#117A65] text-white rounded-3xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm hover:opacity-95 transition-opacity"
           >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <ListChecks className="w-4 h-4 text-[#0B5D46] shrink-0" />
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-full bg-[#F2B632] text-[#18221E] flex items-center justify-center shrink-0">
+                <ListChecks className="w-4 h-4" />
+              </span>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#111916] truncate">
+                <p className="text-xs font-bold text-white truncate">
                   {t('dailyTasks.title')} · {t('dailyTasks.xpRange')}
                 </p>
-                <p className="text-[11px] font-mono-tabular text-[#5C6963] truncate">
+                <p className="text-[11px] font-mono-tabular text-white/80 truncate">
                   Lv{levelInfo.level} · {profile.xp} XP
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#5C6963] shrink-0" />
+            <ChevronRight className="w-4 h-4 text-[#F2B632] shrink-0" />
           </Link>
         )}
 
         {/* Search Bar */}
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-3 sm:p-3.5 space-y-3 min-w-0">
+        <div className="min-w-0">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#5C6963] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#5E6B65] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t('feed.searchPlaceholder')}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D4DCD7] text-base sm:text-sm focus:outline-none focus:border-[#0B5D46] min-h-[44px]"
+              className="w-full h-9 min-h-[36px] pl-9 pr-3.5 rounded-full bg-[#EFECE2] border border-transparent text-[#18221E] placeholder:text-[#6D7872] text-[13px] sm:text-xs focus:outline-none focus:bg-white focus:border-[#0B5345] transition-colors"
             />
-          </div>
-
-          {/* Interactive Category Segmented Filter Buttons */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 min-h-[36px] transition-colors ${
-                selectedCategory === 'all'
-                  ? 'bg-[#0B5D46] text-white'
-                  : 'bg-[#F7F8F6] text-[#5C6963] hover:text-[#111916]'
-              }`}
-            >
-              {t('feed.allCategories')}
-            </button>
-            {categories
-              .filter((c) => c.active)
-              .map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 min-h-[36px] transition-colors ${
-                    selectedCategory === cat.id
-                      ? 'bg-[#0B5D46] text-white'
-                      : 'bg-[#F7F8F6] text-[#5C6963] hover:text-[#111916]'
-                  }`}
-                >
-                  {cat.en}
-                </button>
-              ))}
           </div>
         </div>
 
         {/* Posts List */}
         {loading ? (
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-10 flex items-center justify-center">
+          <div className="bg-white border border-[#E8E3D5] rounded-3xl p-10 flex items-center justify-center">
             <CircleLoader size="md" />
           </div>
         ) : visiblePosts.length === 0 ? (
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-8 text-center space-y-4">
-            <p className="text-sm text-[#5C6963]">{t('feed.noPosts')}</p>
+          <div className="bg-white border border-[#E8E3D5] rounded-3xl p-8 text-center space-y-4">
+            <p className="text-sm text-[#5E6B65]">{t('feed.noPosts')}</p>
             <button
               type="button"
               onClick={() => navigate('/create')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B5D46] text-white text-sm font-medium hover:bg-[#094B38] min-h-[44px]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B5345] text-white text-sm font-semibold hover:bg-[#083F35] min-h-[44px] transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>{t('feed.createFirstPost')}</span>
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {visiblePosts.map((post) => (
               <PostCard
                 key={post.id}
@@ -387,95 +356,102 @@ export const HomeFeedPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => fetchPosts(false)}
-                  className="px-4 py-2 rounded-xl border border-[#D4DCD7] bg-white text-xs font-medium text-[#111916] hover:bg-[#F7F8F6] min-h-[40px]"
+                  className="px-5 py-2 rounded-full border border-[#E8E3D5] bg-white text-xs font-semibold text-[#0B5345] hover:bg-[#EFECE2] min-h-[40px] transition-colors"
                 >
                   {t('common.loadMore')}
                 </button>
               )}
               {!hasMore && visiblePosts.length > 0 && (
-                <span className="text-xs text-[#5C6963]">{t('common.noMorePosts')}</span>
+                <span className="text-xs text-[#5E6B65]">{t('common.noMorePosts')}</span>
               )}
             </div>
           </div>
         )}
       </div>
 
-      {/* Right Desktop Sidebar */}
-      <aside className="hidden lg:block space-y-4 sticky top-20">
+      {/* Right Tablet & Desktop Info / Daily Task Sidebar */}
+      <aside className="hidden md:block space-y-4 sticky top-[4.75rem] lg:top-6 min-w-0">
         {profile && (
-          <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-4">
-            <div className="flex items-center gap-3">
-              {profile.avatarUrl ? (
-                <img
-                  src={profile.avatarUrl}
-                  alt={profile.name}
-                  referrerPolicy="no-referrer"
-                  className="w-12 h-12 rounded-full object-cover border border-[#E4E8E5]"
-                />
-              ) : (
-                <div className="w-12 h-12 rounded-full bg-[#0B5D46]/10 text-[#0B5D46] flex items-center justify-center font-bold">
-                  {profile.name.charAt(0).toUpperCase()}
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="font-semibold text-sm text-[#111916] truncate">{profile.name}</p>
-                <p className="text-xs text-[#5C6963] font-mono-tabular truncate">
-                  ID: {profile.numericId}
-                  {profile.district && profile.district !== 'private'
-                    ? ` · ${
-                        profile.city
-                          ? `${getCityLabel(profile.city, profile.district)}, ${getDistrictLabel(profile.district)}`
-                          : getDistrictLabel(profile.district)
-                      }`
-                    : ''}
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-[#F1F4F2] space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#0B5D46]">
-                  Lv{levelInfo.level} · {levelInfo.en}
-                </span>
-                <span className="font-mono-tabular text-[#5C6963]">{profile.xp} XP</span>
-              </div>
-              {levelInfo.nextLevelXp && (
-                <div className="w-full h-1.5 rounded-full bg-[#F1F4F2] overflow-hidden">
-                  <div
-                    className="h-full bg-[#0B5D46]"
-                    style={{ width: `${Math.min(100, (profile.xp / levelInfo.nextLevelXp) * 100)}%` }}
+          <div className="bg-white border border-[#E8E3D5] rounded-3xl overflow-hidden shadow-[0_2px_12px_rgba(11,83,69,0.05)]">
+            <div className="h-14 bg-gradient-to-r from-[#0B5345] via-[#117A65] to-[#0B5345]" />
+            <div className="px-5 pb-5 -mt-7 space-y-4">
+              <div className="flex items-end gap-3">
+                {profile.avatarUrl ? (
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.name}
+                    referrerPolicy="no-referrer"
+                    className="w-14 h-14 rounded-full object-cover ring-4 ring-white bg-white shrink-0"
                   />
+                ) : (
+                  <div
+                    className={`w-14 h-14 rounded-full ring-4 ring-white flex items-center justify-center font-bold text-base shrink-0 ${getAvatarColorClass(
+                      profile.uid || profile.name
+                    )}`}
+                  >
+                    {getInitials(profile.name)}
+                  </div>
+                )}
+                <div className="min-w-0 pb-0.5">
+                  <p className="font-bold text-sm text-[#18221E] truncate">{profile.name}</p>
+                  <p className="text-[11px] text-[#5E6B65] font-mono-tabular truncate">
+                    ID: {profile.numericId}
+                    {profile.district && profile.district !== 'private'
+                      ? ` · ${
+                          profile.city
+                            ? `${getCityLabel(profile.city, profile.district)}, ${getDistrictLabel(profile.district)}`
+                            : getDistrictLabel(profile.district)
+                        }`
+                      : ''}
+                  </p>
                 </div>
-              )}
-            </div>
+              </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Link
-                to="/daily-tasks"
-                className="col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] min-h-[40px]"
-              >
-                <ListChecks className="w-3.5 h-3.5" />
-                <span>{t('dailyTasks.earnXpCta')}</span>
-              </Link>
-              <Link
-                to="/group-chat"
-                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0B5D46]/10 text-[#0B5D46] text-xs font-medium hover:bg-[#0B5D46]/15"
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>{t('nav.groupChat')}</span>
-              </Link>
-              <Link
-                to="/saved"
-                className="flex items-center justify-center py-2.5 px-3 rounded-xl border border-[#E4E8E5] text-xs font-medium text-[#111916] hover:bg-[#F7F8F6]"
-              >
-                {t('nav.saved')}
-              </Link>
+              <div className="p-3.5 rounded-2xl bg-[#0B5345] text-white space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-[#F2B632]">
+                    Lv{levelInfo.level} · {levelInfo.en}
+                  </span>
+                  <span className="font-mono-tabular text-white/85">{profile.xp} XP</span>
+                </div>
+                {levelInfo.nextLevelXp && (
+                  <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
+                    <div
+                      className="h-full bg-[#F2B632] rounded-full transition-all"
+                      style={{ width: `${Math.min(100, (profile.xp / levelInfo.nextLevelXp) * 100)}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/daily-tasks"
+                  className="col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#0B5345] text-white text-xs font-semibold hover:bg-[#083F35] min-h-[42px] transition-colors"
+                >
+                  <ListChecks className="w-3.5 h-3.5 text-[#F2B632]" />
+                  <span>{t('dailyTasks.earnXpCta')}</span>
+                </Link>
+                <Link
+                  to="/group-chat"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#EFECE2] text-[#0B5345] text-xs font-semibold hover:bg-[#E5E0D2] transition-colors"
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  <span>{t('nav.groupChat')}</span>
+                </Link>
+                <Link
+                  to="/saved"
+                  className="flex items-center justify-center py-2.5 px-3 rounded-full border border-[#E8E3D5] text-xs font-semibold text-[#18221E] hover:bg-[#FAF8F2] transition-colors"
+                >
+                  {t('nav.saved')}
+                </Link>
+              </div>
             </div>
           </div>
         )}
 
         {/* Community Cultural Highlight Card */}
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl overflow-hidden">
+        <div className="bg-white border border-[#E8E3D5] rounded-3xl overflow-hidden shadow-[0_2px_12px_rgba(11,83,69,0.04)]">
           <img
             src="/src/assets/images/community_sadya_event_1796799011744.jpg"
             alt="Kerala Community Gathering"
@@ -483,13 +459,13 @@ export const HomeFeedPage: React.FC = () => {
             className="w-full h-36 object-cover"
           />
           <div className="p-4 space-y-1.5">
-            <h4 className="text-sm font-semibold text-[#111916]">
+            <h4 className="text-sm font-bold text-[#18221E]">
               Safe &amp; United Community
             </h4>
-            <p className="text-xs text-[#5C6963] leading-relaxed">
+            <p className="text-xs text-[#5E6B65] leading-relaxed">
               Chats auto-clear every 7 days. Posts archive after 30 days.
             </p>
-            <Link to="/privacy" className="inline-block text-xs font-medium text-[#0B5D46] hover:underline pt-1">
+            <Link to="/privacy" className="inline-block text-xs font-semibold text-[#0B5345] hover:underline pt-1">
               {t('nav.privacy')}
             </Link>
           </div>

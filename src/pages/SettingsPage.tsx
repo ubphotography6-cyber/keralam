@@ -96,25 +96,25 @@ export const SettingsPage: React.FC = () => {
   if (!profile) return null;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
-      <h1 className="text-xl font-bold text-[#111916]">{t('settings.title')}</h1>
+    <div className="w-full max-w-4xl mx-auto min-w-0 space-y-5">
+      <h1 className="fluid-page-title font-extrabold tracking-tight text-[#18221E]">{t('settings.title')}</h1>
 
       {/* Privacy Settings */}
-      <section className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#111916]">
-          <ShieldCheck className="w-4 h-4 text-[#0B5D46]" />
+      <section className="bg-white border border-[#E8E3D5] rounded-3xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(11,83,69,0.04)] space-y-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#18221E]">
+          <ShieldCheck className="w-4 h-4 text-[#0B5345]" />
           <span>{t('settings.privacySection')}</span>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-medium text-[#5C6963] mb-1.5">
+            <label className="block text-xs font-medium text-[#5E6B65] mb-1.5">
               {t('settings.accountVisibility')}
             </label>
             <select
               value={profile.isPrivate ? 'private' : 'public'}
               onChange={(e) => updatePrivacyField({ isPrivate: e.target.value === 'private' })}
-              className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
+              className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-3.5 py-2.5 text-sm text-[#18221E] min-h-[44px] focus:outline-none focus:bg-white focus:border-[#0B5345] transition-colors"
             >
               <option value="public">{t('settings.publicAccount')}</option>
               <option value="private">{t('settings.privateAccount')}</option>
@@ -122,7 +122,7 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5C6963] mb-1.5">
+            <label className="block text-xs font-medium text-[#5E6B65] mb-1.5">
               {t('settings.whoCanMessage')}
             </label>
             <select
@@ -130,7 +130,7 @@ export const SettingsPage: React.FC = () => {
               onChange={(e) =>
                 updatePrivacyField({ whoCanMessage: e.target.value as 'everyone' | 'nobody' })
               }
-              className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-sm min-h-[44px]"
+              className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-3.5 py-2.5 text-sm text-[#18221E] min-h-[44px] focus:outline-none focus:bg-white focus:border-[#0B5345] transition-colors"
             >
               <option value="everyone">{t('settings.everyone')}</option>
               <option value="nobody">{t('settings.nobody')}</option>
@@ -138,46 +138,46 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <label className="flex items-center justify-between py-2 cursor-pointer">
-            <span className="text-sm text-[#111916]">{t('settings.hideOnlineStatus')}</span>
+            <span className="text-sm text-[#18221E]">{t('settings.hideOnlineStatus')}</span>
             <input
               type="checkbox"
               checked={profile.hideOnlineStatus}
               onChange={(e) => updatePrivacyField({ hideOnlineStatus: e.target.checked })}
-              className="w-5 h-5 accent-[#0B5D46]"
+              className="w-5 h-5 accent-[#0B5345]"
             />
           </label>
 
           <label className="flex items-center justify-between py-2 cursor-pointer">
-            <span className="text-sm text-[#111916]">{t('settings.hideContactInfo')}</span>
+            <span className="text-sm text-[#18221E]">{t('settings.hideContactInfo')}</span>
             <input
               type="checkbox"
               checked={profile.hideContactInfo}
               onChange={(e) => updatePrivacyField({ hideContactInfo: e.target.checked })}
-              className="w-5 h-5 accent-[#0B5D46]"
+              className="w-5 h-5 accent-[#0B5345]"
             />
           </label>
         </div>
       </section>
 
       {/* Blocked Users */}
-      <section className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#111916]">
+      <section className="bg-white border border-[#E8E3D5] rounded-3xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(11,83,69,0.04)] space-y-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#18221E]">
           <UserX className="w-4 h-4 text-[#B91C1C]" />
           <span>{t('settings.blockedUsers')}</span>
         </div>
         {blockedUsers.length === 0 ? (
-          <p className="text-xs text-[#5C6963]">{t('settings.noBlockedUsers')}</p>
+          <p className="text-xs text-[#5E6B65]">{t('settings.noBlockedUsers')}</p>
         ) : (
-          <div className="divide-y divide-[#F1F4F2]">
+          <div className="divide-y divide-[#EFECE2]">
             {blockedUsers.map((item) => (
               <div key={item.blockId} className="py-2.5 flex items-center justify-between">
-                <span className="text-sm text-[#111916]">
+                <span className="text-sm text-[#18221E]">
                   {item.user ? `${item.user.name} (ID: ${item.user.numericId})` : item.uid}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleUnblock(item.blockId)}
-                  className="px-3 py-1.5 rounded-lg border border-[#D4DCD7] text-xs font-medium text-[#111916] hover:bg-[#F7F8F6]"
+                  className="px-3.5 py-1.5 rounded-full border border-[#E8E3D5] text-xs font-semibold text-[#18221E] hover:bg-[#EFECE2] transition-colors"
                 >
                   {t('profile.unblockUser')}
                 </button>
@@ -188,23 +188,23 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* Notifications */}
-      <section className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#111916]">
-          <Bell className="w-4 h-4 text-[#0B5D46]" />
+      <section className="bg-white border border-[#E8E3D5] rounded-3xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(11,83,69,0.04)] space-y-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#18221E]">
+          <Bell className="w-4 h-4 text-[#0B5345]" />
           <span>{t('settings.notifications')}</span>
         </div>
         {notifications.length === 0 ? (
-          <p className="text-xs text-[#5C6963]">{t('settings.noNotifications')}</p>
+          <p className="text-xs text-[#5E6B65]">{t('settings.noNotifications')}</p>
         ) : (
-          <div className="divide-y divide-[#F1F4F2]">
+          <div className="divide-y divide-[#EFECE2]">
             {notifications.map((n) => (
               <div
                 key={n.id}
                 onClick={() => !n.read && markRead(n.id)}
                 className={`py-2.5 cursor-pointer ${n.read ? 'opacity-65' : ''}`}
               >
-                <p className="text-xs font-semibold text-[#111916]">{n.title}</p>
-                <p className="text-xs text-[#5C6963] mt-0.5">{n.body}</p>
+                <p className="text-xs font-semibold text-[#18221E]">{n.title}</p>
+                <p className="text-xs text-[#5E6B65] mt-0.5">{n.body}</p>
               </div>
             ))}
           </div>
@@ -212,16 +212,16 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* PWA Install, Quick Links, Logout */}
-      <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 space-y-3">
+      <div className="bg-white border border-[#E8E3D5] rounded-3xl p-5 sm:p-6 shadow-[0_2px_12px_rgba(11,83,69,0.04)] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-4">
-            <Link to="/daily-tasks" className="text-sm font-medium text-[#0B5D46] hover:underline">
+            <Link to="/daily-tasks" className="text-sm font-medium text-[#0B5345] hover:underline">
               {t('dailyTasks.title')}
             </Link>
-            <Link to="/saved" className="text-sm font-medium text-[#0B5D46] hover:underline">
+            <Link to="/saved" className="text-sm font-medium text-[#0B5345] hover:underline">
               {t('nav.saved')}
             </Link>
-            <Link to="/privacy" className="text-sm font-medium text-[#0B5D46] hover:underline">
+            <Link to="/privacy" className="text-sm font-medium text-[#0B5345] hover:underline">
               {t('settings.privacyPolicyLink')}
             </Link>
           </div>
@@ -231,7 +231,7 @@ export const SettingsPage: React.FC = () => {
         <button
           type="button"
           onClick={logout}
-          className="w-full py-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] text-sm font-semibold flex items-center justify-center gap-2 min-h-[44px]"
+          className="w-full py-3 rounded-full border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] text-sm font-semibold flex items-center justify-center gap-2 min-h-[44px] hover:bg-[#FEE2E2] transition-colors"
         >
           <LogOut className="w-4 h-4" />
           <span>{t('nav.logout')}</span>

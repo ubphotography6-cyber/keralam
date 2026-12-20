@@ -273,10 +273,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const rawUpdatedAt = (data as { updatedAt?: { toMillis?: () => number } }).updatedAt;
           const updatedAtMs =
             rawUpdatedAt && typeof rawUpdatedAt.toMillis === 'function' ? rawUpdatedAt.toMillis() : 0;
-          const logoRolloutMs = Date.parse('2026-12-15T06:14:30Z');
+          const logoRolloutMs = Date.parse('2026-12-20T05:50:00Z');
           const useNewDefaultLogo =
             !rawLogoUrl ||
             rawLogoUrl.includes('Gemini_Generated_Image_ajigiuajigiuajig_ba535630') ||
+            rawLogoUrl.includes('png_9564fad5') ||
             (updatedAtMs > 0 && updatedAtMs < logoRolloutMs);
           setBranding({
             siteName: resolvedSiteName,

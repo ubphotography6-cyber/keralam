@@ -160,7 +160,7 @@ export const SwipeableMessageBubble: React.FC<SwipeableMessageBubbleProps> = ({
             opacity: progress,
             transform: `scale(${0.7 + progress * 0.35})`,
           }}
-          className="absolute left-1 z-0 w-7 h-7 rounded-full bg-[#0B5D46]/15 text-[#0B5D46] flex items-center justify-center pointer-events-none"
+          className="absolute left-1 z-0 w-7 h-7 rounded-full bg-[#0B5345]/15 text-[#0B5345] flex items-center justify-center pointer-events-none"
         >
           <Reply className="w-3.5 h-3.5" />
         </div>
@@ -178,7 +178,7 @@ export const SwipeableMessageBubble: React.FC<SwipeableMessageBubbleProps> = ({
           transition: dragging ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className={`relative z-10 transition-shadow ${
-          highlighted ? 'ring-2 ring-[#F6C86E] shadow-md' : ''
+          highlighted ? 'ring-2 ring-[#F2B632] shadow-md' : ''
         } ${className}`}
       >
         {children}
@@ -190,7 +190,7 @@ export const SwipeableMessageBubble: React.FC<SwipeableMessageBubbleProps> = ({
             opacity: progress,
             transform: `scale(${0.7 + progress * 0.35})`,
           }}
-          className="absolute right-1 z-0 w-7 h-7 rounded-full bg-[#0B5D46]/15 text-[#0B5D46] flex items-center justify-center pointer-events-none"
+          className="absolute right-1 z-0 w-7 h-7 rounded-full bg-[#0B5345]/15 text-[#0B5345] flex items-center justify-center pointer-events-none"
         >
           <Reply className="w-3.5 h-3.5" />
         </div>

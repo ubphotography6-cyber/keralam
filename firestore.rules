@@ -133,8 +133,8 @@ service cloud.firestore {
         data.authorLevel is number && data.authorLevel >= 1 && data.authorLevel <= 20 &&
         data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 40 &&
         data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
-        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
-        data.description is string && data.description.size() >= 2 && data.description.size() <= 3000 &&
+        data.title is string && data.title.size() <= 160 &&
+        data.description is string && data.description.size() <= 3000 &&
         data.images is list && data.images.size() <= 5 &&
         (data.images.size() == 0 || (
           data.images[0] is map &&

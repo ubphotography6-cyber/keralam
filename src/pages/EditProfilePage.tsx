@@ -203,25 +203,25 @@ export const EditProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-xl mx-auto">
+    <div className="w-full max-w-2xl mx-auto min-w-0">
       <div className="mb-4 flex items-center gap-3">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#E4E8E5] bg-white"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#E8E3D5] bg-white"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-bold text-[#111916]">{t('profile.editProfile')}</h1>
+        <h1 className="text-xl font-bold text-[#18221E]">{t('profile.editProfile')}</h1>
       </div>
 
       <form
         onSubmit={handleSave}
-        className="bg-white border border-[#E4E8E5] rounded-2xl p-5 md:p-6 space-y-5"
+        className="bg-white border border-[#E8E3D5] rounded-2xl p-5 md:p-6 space-y-5"
       >
         {errorMsg && <p className="text-xs text-[#B91C1C] bg-[#FEF2F2] p-3 rounded-xl">{errorMsg}</p>}
         {photoStatusMsg && !errorMsg && (
-          <p className="text-xs text-[#0B5D46] bg-[#ECFDF5] p-3 rounded-xl">{photoStatusMsg}</p>
+          <p className="text-xs text-[#0B5345] bg-[#ECFDF5] p-3 rounded-xl">{photoStatusMsg}</p>
         )}
 
         {/* Avatar */}
@@ -231,20 +231,20 @@ export const EditProfilePage: React.FC = () => {
               src={avatarUrl}
               alt={name}
               referrerPolicy="no-referrer"
-              className="w-16 h-16 rounded-full object-cover border border-[#E4E8E5] shrink-0"
+              className="w-16 h-16 rounded-full object-cover border border-[#E8E3D5] shrink-0"
             />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-[#0B5D46]/10 text-[#0B5D46] flex items-center justify-center text-xl font-bold shrink-0">
+            <div className="w-16 h-16 rounded-full bg-[#0B5345]/10 text-[#0B5345] flex items-center justify-center text-xl font-bold shrink-0">
               {name.charAt(0).toUpperCase()}
             </div>
           )}
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D4DCD7] text-xs font-medium cursor-pointer hover:bg-[#F7F8F6] min-h-[40px]">
+              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#E8E3D5] text-xs font-medium cursor-pointer hover:bg-[#FAF8F2] min-h-[40px]">
                 {uploadingAvatar ? (
                   <CircleLoader size="xs" />
                 ) : (
-                  <Camera className="w-4 h-4 text-[#0B5D46]" />
+                  <Camera className="w-4 h-4 text-[#0B5345]" />
                 )}
                 <span>{t('profile.changePhoto')}</span>
                 <input
@@ -269,7 +269,7 @@ export const EditProfilePage: React.FC = () => {
               )}
             </div>
             {compressedLabel && (
-              <p className="text-[11px] font-mono-tabular text-[#0B5D46]">
+              <p className="text-[11px] font-mono-tabular text-[#0B5345]">
                 {compressedLabel} (≤ 90 KB)
               </p>
             )}
@@ -277,7 +277,7 @@ export const EditProfilePage: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#111916] mb-1.5">{t('auth.name')}</label>
+          <label className="block text-sm font-medium text-[#18221E] mb-1.5">{t('auth.name')}</label>
           <input
             type="text"
             required
@@ -285,31 +285,31 @@ export const EditProfilePage: React.FC = () => {
             maxLength={80}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
+            className="w-full rounded-xl border border-[#E8E3D5] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#111916] mb-1.5">{t('profile.bio')}</label>
+          <label className="block text-sm font-medium text-[#18221E] mb-1.5">{t('profile.bio')}</label>
           <textarea
             rows={3}
             maxLength={300}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder={t('profile.bioPlaceholder')}
-            className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm"
+            className="w-full rounded-xl border border-[#E8E3D5] px-4 py-2.5 text-base sm:text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#111916] mb-1.5">
+          <label className="block text-sm font-medium text-[#18221E] mb-1.5">
             {t('profile.gender')} <span className="text-[#B91C1C]">*</span>
           </label>
           <select
             required
             value={gender}
             onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
-            className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
+            className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
           >
             <option value="">{t('profile.selectGender')}</option>
             <option value="male">{t('profile.male')}</option>
@@ -320,7 +320,7 @@ export const EditProfilePage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#111916] mb-1.5">
+            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
               {t('auth.district')} <span className="text-[#B91C1C]">*</span>
             </label>
             <ScrollableSelect
@@ -340,7 +340,7 @@ export const EditProfilePage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#111916] mb-1.5">
+            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
               {t('profile.city')} <span className="text-[#B91C1C]">*</span>
             </label>
             <ScrollableSelect
@@ -368,13 +368,13 @@ export const EditProfilePage: React.FC = () => {
               value={customCity}
               onChange={(e) => setCustomCity(e.target.value)}
               placeholder={t('profile.enterCityPlaceholder')}
-              className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
+              className="w-full rounded-xl border border-[#E8E3D5] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
             />
           </div>
         )}
 
         <div>
-          <label className="block text-sm font-medium text-[#111916] mb-1.5">
+          <label className="block text-sm font-medium text-[#18221E] mb-1.5">
             {t('profile.phone')} ({t('common.optional')})
           </label>
           <input
@@ -382,14 +382,14 @@ export const EditProfilePage: React.FC = () => {
             maxLength={30}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
+            className="w-full rounded-xl border border-[#E8E3D5] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving || uploadingAvatar}
-          className="w-full py-3 rounded-xl bg-[#0B5D46] text-white text-sm font-semibold hover:bg-[#094B38] disabled:opacity-50 min-h-[48px]"
+          className="w-full py-3 rounded-xl bg-[#0B5345] text-white text-sm font-semibold hover:bg-[#083F35] disabled:opacity-50 min-h-[48px]"
         >
           {saving ? <CircleLoader size="sm" tone="light" /> : t('common.save')}
         </button>

@@ -64,30 +64,30 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm p-0 md:p-4">
-      <div className="w-full max-w-md rounded-t-3xl md:rounded-2xl bg-white border border-[#E4E8E5] p-6">
-        <div className="flex items-center justify-between pb-4 border-b border-[#E4E8E5]">
-          <div className="flex items-center gap-2 text-[#111916] font-semibold">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm p-0 md:p-4 pt-safe">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-white border border-[#E8E3D5] p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]">
+        <div className="flex items-center justify-between pb-4 border-b border-[#E8E3D5]">
+          <div className="flex items-center gap-2 text-[#18221E] font-semibold">
             <Flag className="w-4 h-4 text-[#B91C1C]" />
             <span>{t('report.title')}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#5C6963] hover:bg-[#F7F8F6]"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#5E6B65] hover:bg-[#FAF8F2]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {done ? (
-          <div className="py-8 text-center text-sm font-medium text-[#0B5D46]">
+          <div className="py-8 text-center text-sm font-medium text-[#0B5345]">
             {t('report.submitted')}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-[#111916] mb-2">
+              <label className="block text-sm font-medium text-[#18221E] mb-2">
                 {t('report.reasonLabel')}
               </label>
               <div className="space-y-2">
@@ -96,8 +96,8 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                     key={r}
                     className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                       reason === r
-                        ? 'border-[#0B5D46] bg-[#0B5D46]/5'
-                        : 'border-[#E4E8E5] hover:bg-[#F7F8F6]'
+                        ? 'border-[#0B5345] bg-[#0B5345]/5'
+                        : 'border-[#E8E3D5] hover:bg-[#FAF8F2]'
                     }`}
                   >
                     <input
@@ -106,16 +106,16 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                       value={r}
                       checked={reason === r}
                       onChange={() => setReason(r)}
-                      className="accent-[#0B5D46]"
+                      className="accent-[#0B5345]"
                     />
-                    <span className="text-sm text-[#111916]">{t(`report.reasons.${r}`)}</span>
+                    <span className="text-sm text-[#18221E]">{t(`report.reasons.${r}`)}</span>
                   </label>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#111916] mb-1.5">
+              <label className="block text-sm font-medium text-[#18221E] mb-1.5">
                 {t('report.noteLabel')} ({t('common.optional')})
               </label>
               <textarea
@@ -124,7 +124,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t('report.notePlaceholder')}
-                className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm text-[#111916] focus:outline-none focus:border-[#0B5D46]"
+                className="w-full rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm text-[#18221E] focus:outline-none focus:border-[#0B5345]"
               />
             </div>
 
@@ -132,7 +132,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl border border-[#D4DCD7] text-sm font-medium text-[#5C6963] hover:bg-[#F7F8F6] min-h-[44px]"
+                className="flex-1 py-2.5 rounded-xl border border-[#E8E3D5] text-sm font-medium text-[#5E6B65] hover:bg-[#FAF8F2] min-h-[44px]"
               >
                 {t('common.cancel')}
               </button>

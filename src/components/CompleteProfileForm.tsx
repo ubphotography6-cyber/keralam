@@ -146,7 +146,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
 
   return (
     <div className="max-w-lg mx-auto w-full">
-      <div className="bg-white border border-[#E4E8E5] rounded-2xl p-4 sm:p-6 space-y-5">
+      <div className="bg-white border border-[#E8E3D5] rounded-2xl p-4 sm:p-6 space-y-5">
         <div className="flex items-center gap-3.5">
           <div className="relative shrink-0">
             {profile.avatarUrl ? (
@@ -154,10 +154,10 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
                 src={profile.avatarUrl}
                 alt={profile.name}
                 referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-full object-cover border border-[#E4E8E5]"
+                className="w-14 h-14 rounded-full object-cover border border-[#E8E3D5]"
               />
             ) : (
-              <div className="w-14 h-14 rounded-full bg-[#0B5D46]/10 text-[#0B5D46] flex items-center justify-center text-lg font-bold">
+              <div className="w-14 h-14 rounded-full bg-[#0B5345]/10 text-[#0B5345] flex items-center justify-center text-lg font-bold">
                 {(profile.name || 'B').charAt(0).toUpperCase()}
               </div>
             )}
@@ -169,7 +169,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
             <label
               aria-label={t('profile.changePhoto')}
               title={t('profile.changePhoto')}
-              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#0B5D46] text-white border-2 border-white flex items-center justify-center cursor-pointer hover:bg-[#094B38]"
+              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#0B5345] text-white border-2 border-white flex items-center justify-center cursor-pointer hover:bg-[#083F35]"
             >
               <Camera className="w-3 h-3" />
               <input
@@ -182,17 +182,17 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
             </label>
           </div>
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5D46] mb-0.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5345] mb-0.5">
               <UserCheck className="w-3.5 h-3.5" />
               <span>ID: {profile.numericId}</span>
             </div>
-            <h1 className="text-xl font-bold text-[#111916] leading-snug">
+            <h1 className="text-xl font-bold text-[#18221E] leading-snug">
               {t('auth.completeProfileTitle')}
             </h1>
           </div>
         </div>
 
-        <p className="text-sm text-[#5C6963] leading-relaxed">
+        <p className="text-sm text-[#5E6B65] leading-relaxed">
           {t('auth.completeProfileSubtitle')}
         </p>
 
@@ -205,7 +205,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#111916] mb-1.5">
+            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
               {t('auth.name')}
             </label>
             <input
@@ -216,19 +216,19 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('auth.namePlaceholder')}
-              className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[#0B5D46] min-h-[44px]"
+              className="w-full rounded-xl border border-[#E8E3D5] px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[#0B5345] min-h-[44px]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#111916] mb-1.5">
+            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
               {t('profile.gender')} <span className="text-[#B91C1C]">*</span>
             </label>
             <select
               required
               value={gender}
               onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
-              className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#111916] focus:outline-none focus:border-[#0B5D46] min-h-[44px]"
+              className="w-full rounded-xl border border-[#E8E3D5] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#18221E] focus:outline-none focus:border-[#0B5345] min-h-[44px]"
             >
               <option value="">{t('profile.selectGender')}</option>
               <option value="male">{t('profile.male')}</option>
@@ -239,26 +239,26 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-sm font-medium text-[#111916] mb-1.5">
+              <label className="block text-sm font-medium text-[#18221E] mb-1.5">
                 {t('auth.state')}
               </label>
               <div className="relative">
                 <select
                   disabled
                   value={KERALA_STATE.id}
-                  className="w-full rounded-xl border border-[#D4DCD7] bg-[#F7F8F6] px-4 py-2.5 text-sm text-[#5C6963] min-h-[44px] cursor-not-allowed appearance-none"
+                  className="w-full rounded-xl border border-[#E8E3D5] bg-[#FAF8F2] px-4 py-2.5 text-sm text-[#5E6B65] min-h-[44px] cursor-not-allowed appearance-none"
                 >
                   <option value={KERALA_STATE.id}>
                     {KERALA_STATE.en}
                   </option>
                 </select>
-                <Lock className="w-3.5 h-3.5 text-[#5C6963] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-3.5 h-3.5 text-[#5E6B65] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
-              <p className="mt-1 text-[11px] text-[#5C6963]">{t('auth.stateLockedNote')}</p>
+              <p className="mt-1 text-[11px] text-[#5E6B65]">{t('auth.stateLockedNote')}</p>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#111916] mb-1.5">
+              <label className="block text-sm font-medium text-[#18221E] mb-1.5">
                 {t('auth.district')} <span className="text-[#B91C1C]">*</span>
               </label>
               <ScrollableSelect
@@ -279,7 +279,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#111916] mb-1.5">
+            <label className="block text-sm font-medium text-[#18221E] mb-1.5">
               {t('profile.city')} <span className="text-[#B91C1C]">*</span>
             </label>
             <ScrollableSelect
@@ -307,7 +307,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
                 value={customCity}
                 onChange={(e) => setCustomCity(e.target.value)}
                 placeholder={t('profile.enterCityPlaceholder')}
-                className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[#0B5D46] min-h-[44px]"
+                className="w-full rounded-xl border border-[#E8E3D5] px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[#0B5345] min-h-[44px]"
               />
             </div>
           )}
@@ -315,7 +315,7 @@ export const CompleteProfileForm: React.FC<CompleteProfileFormProps> = ({ onComp
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3 rounded-xl bg-[#0B5D46] text-white text-sm font-semibold hover:bg-[#094B38] disabled:opacity-50 min-h-[48px] flex items-center justify-center gap-2 transition-colors"
+            className="w-full py-3 rounded-xl bg-[#0B5345] text-white text-sm font-semibold hover:bg-[#083F35] disabled:opacity-50 min-h-[48px] flex items-center justify-center gap-2 transition-colors"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>{saving ? <CircleLoader size="sm" tone="light" /> : t('auth.saveAndContinue')}</span>

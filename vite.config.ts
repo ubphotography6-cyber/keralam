@@ -12,14 +12,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: ['keralam-logo.png', 'favicon.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
           name: 'Keralam',
           short_name: 'Keralam',
           description: 'Community platform for Kerala.',
-          theme_color: '#0B5D46',
-          background_color: '#F7F8F6',
+          theme_color: '#085541',
+          background_color: '#FAF8F2',
           display: 'standalone',
           start_url: '/',
           scope: '/',

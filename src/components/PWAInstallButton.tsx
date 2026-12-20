@@ -237,29 +237,29 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
         onClick={handleClick}
         className={`inline-flex items-center gap-2 rounded-xl ${
           isInstallable
-            ? 'bg-[#0B5D46] text-white hover:bg-[#094B38]'
-            : 'border border-[#D4DCD7] bg-white text-[#111916] hover:bg-[#F7F8F6]'
+            ? 'bg-[#0B5345] text-white hover:bg-[#083F35]'
+            : 'border border-[#E8E3D5] bg-white text-[#18221E] hover:bg-[#FAF8F2]'
         } font-medium transition-colors whitespace-nowrap shrink-0 ${
           compact ? 'px-3 py-2 text-xs min-h-[40px]' : 'px-4 py-2.5 text-sm min-h-[44px]'
         }`}
       >
-        <Download className={`w-4 h-4 ${isInstallable ? 'text-white' : 'text-[#0B5D46]'}`} />
+        <Download className={`w-4 h-4 ${isInstallable ? 'text-white' : 'text-[#0B5345]'}`} />
         <span>{isIOS ? t('common.installIos') : t('common.installApp')}</span>
       </button>
 
       {showGuide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 border border-[#E4E8E5]">
-            <h3 className="text-base font-semibold text-[#111916]">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 border border-[#E8E3D5]">
+            <h3 className="text-base font-semibold text-[#18221E]">
               {isIOS ? t('common.installIos') : t('common.installApp')}
             </h3>
-            <p className="mt-3 text-sm text-[#5C6963] leading-relaxed">
+            <p className="mt-3 text-sm text-[#5E6B65] leading-relaxed">
               {isIOS ? t('common.iosInstallSteps') : t('common.browserInstallSteps')}
             </p>
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-5 w-full rounded-xl bg-[#0B5D46] py-2.5 text-sm font-medium text-white hover:bg-[#094B38] min-h-[44px]"
+              className="mt-5 w-full rounded-xl bg-[#0B5345] py-2.5 text-sm font-medium text-white hover:bg-[#083F35] min-h-[44px]"
             >
               {t('common.close')}
             </button>
@@ -318,53 +318,53 @@ export const PWAInstallBanner: React.FC = () => {
       <div
         role="region"
         aria-label={t('common.installPopupTitle')}
-        className={`fixed z-50 ${positionClass} bg-white border border-[#D4DCD7] rounded-2xl shadow-xl p-3 flex items-center gap-3`}
+        className={`fixed z-50 ${positionClass} bg-white border border-[#E8E3D5] rounded-2xl shadow-xl px-2.5 py-1.5 flex items-center gap-2`}
       >
         <img
           src={branding.logoUrl}
           alt={branding.siteName}
           referrerPolicy="no-referrer"
-          className="w-10 h-10 rounded-xl border border-[#E4E8E5] shrink-0 object-cover bg-white"
+          className="w-8 h-8 rounded-full aspect-square object-cover bg-[#085541] ring-1 ring-[#D4AF37]/45 shrink-0 shadow-sm"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-[#111916] truncate">
+          <p className="text-[11px] font-bold text-[#18221E] leading-tight truncate">
             {branding.siteName}
           </p>
-          <p className="text-[11px] text-[#5C6963] leading-snug line-clamp-2">
+          <p className="text-[10px] text-[#5E6B65] leading-tight truncate">
             {t('common.installPopupDesc')}
           </p>
         </div>
         <button
           type="button"
           onClick={handleInstallClick}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] shrink-0 min-h-[38px]"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0B5345] text-white text-[11px] font-semibold hover:bg-[#083F35] shrink-0 min-h-[30px]"
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="w-3 h-3" />
           <span>{t('common.installNow')}</span>
         </button>
         <button
           type="button"
           onClick={dismissBannerForVisit}
           aria-label={t('common.close')}
-          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-[#5C6963] hover:bg-[#F7F8F6] hover:text-[#111916] shrink-0"
+          className="min-h-[28px] min-w-[28px] flex items-center justify-center rounded-full text-[#5E6B65] hover:bg-[#FAF8F2] hover:text-[#18221E] shrink-0"
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
       {showGuide && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 border border-[#E4E8E5]">
-            <h3 className="text-base font-semibold text-[#111916]">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 border border-[#E8E3D5]">
+            <h3 className="text-base font-semibold text-[#18221E]">
               {isIOS ? t('common.installIos') : t('common.installApp')}
             </h3>
-            <p className="mt-3 text-sm text-[#5C6963] leading-relaxed">
+            <p className="mt-3 text-sm text-[#5E6B65] leading-relaxed">
               {isIOS ? t('common.iosInstallSteps') : t('common.browserInstallSteps')}
             </p>
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-5 w-full rounded-xl bg-[#0B5D46] py-2.5 text-sm font-medium text-white hover:bg-[#094B38] min-h-[44px]"
+              className="mt-5 w-full rounded-xl bg-[#0B5345] py-2.5 text-sm font-medium text-white hover:bg-[#083F35] min-h-[44px]"
             >
               {t('common.close')}
             </button>
@@ -395,7 +395,7 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-[#B47B1E] px-3.5 py-2 text-xs font-medium text-white">
+    <div className="fixed bottom-20 md:bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-[#B5840E] px-3.5 py-2 text-xs font-medium text-white">
       <WifiOff className="w-4 h-4 shrink-0" />
       <span>{t('common.offlineBanner')}</span>
     </div>

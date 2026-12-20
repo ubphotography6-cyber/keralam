@@ -54,6 +54,7 @@ export const DailyTasksPage: React.FC = () => {
   const [manualClaimReadyTaskId, setManualClaimReadyTaskId] = useState<string | null>(null);
   const [claimingTaskId, setClaimingTaskId] = useState<string | null>(null);
   const [activeVideoTask, setActiveVideoTask] = useState<DailyTaskItem | null>(null);
+  const [taskFilter, setTaskFilter] = useState<'all' | 'pending' | 'done'>('all');
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'info' | 'error';
     text: string;
@@ -440,84 +441,116 @@ export const DailyTasksPage: React.FC = () => {
     return Math.min(100, Math.round((gained / span) * 100));
   }, [currentFloorXp, levelInfo.nextLevelXp, profile?.xp]);
 
+  const dailyProgressPct = Math.round((completedCount / DAILY_TASKS.length) * 100);
+  const filteredTasks = DAILY_TASKS.filter((task) => {
+    const done = Boolean(claimsByTaskId[task.id]);
+    if (taskFilter === 'pending') return !done;
+    if (taskFilter === 'done') return done;
+    return true;
+  });
+
   return (
-    <div className="max-w-5xl mx-auto space-y-5">
-      {/* Top Level & Daily Progress Summary */}
-      <section className="bg-white border border-[#E4E8E5] rounded-2xl p-5 md:p-6 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#5C6963]">
-              <Clock className="w-3.5 h-3.5 text-[#0B5D46]" />
-              <span>{t('dailyTasks.resetsDaily')}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-tabular">{todayKey}</span>
-            </div>
-            <h1 className="text-xl md:text-2xl font-bold text-[#111916] tracking-tight">
-              {t('dailyTasks.title')}
-            </h1>
-            <p className="text-sm text-[#5C6963] max-w-2xl leading-relaxed">
-              {t('dailyTasks.subtitle')}
+    <div className="w-full max-w-6xl mx-auto min-w-0 space-y-3 lg:space-y-3.5">
+      {/* Header Row (matches Tasks mockup) */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pt-0.5">
+        <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#18221E]">
+          {t('dailyTasks.title')}
+        </h1>
+        <span className="text-[11px] sm:text-xs font-medium text-[#5E6B65] font-mono-tabular shrink-0">
+          {todayKey}
+        </span>
+      </div>
+
+      {/* Dominant Deep Emerald Progress Banner Card with Warm Gold Bar */}
+      <section className="rounded-2xl bg-gradient-to-br from-[#0B5345] via-[#0E6050] to-[#083E33] text-white p-3.5 sm:p-4 shadow-md shadow-[#0B5345]/12 space-y-2.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <p className="text-[11px] font-medium text-white/80">
+              {t('dailyTasks.completedToday')}
+            </p>
+            <p className="text-xl sm:text-2xl font-extrabold tracking-tight font-mono-tabular leading-tight">
+              {completedCount} of {DAILY_TASKS.length} done
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 md:gap-6 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-[#F1F4F2]">
-            <div>
-              <p className="text-xs text-[#5C6963]">{t('dailyTasks.completedToday')}</p>
-              <p className="text-2xl font-bold font-mono-tabular text-[#111916] mt-0.5">
-                {completedCount}/{DAILY_TASKS.length}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#5C6963]">{t('dailyTasks.xpEarnedToday')}</p>
-              <p className="text-2xl font-bold font-mono-tabular text-[#0B5D46] mt-0.5">
-                +{xpEarnedToday} XP
-              </p>
-            </div>
+          <div className="text-right shrink-0">
+            <p className="text-[10.5px] text-white/75">{t('dailyTasks.xpEarnedToday')}</p>
+            <p className="text-base sm:text-lg font-extrabold font-mono-tabular text-[#F2B632] leading-tight mt-0.5">
+              +{xpEarnedToday} XP
+            </p>
           </div>
         </div>
 
-        {/* Level Progress Strip */}
-        {profile && (
-          <div className="pt-4 border-t border-[#F1F4F2] space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#0B5D46]" />
-                <span className="font-semibold text-[#111916]">
-                  Lv{levelInfo.level} · {levelInfo.en}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 font-mono-tabular text-[#5C6963]">
-                <span className="font-semibold text-[#111916]">{profile.xp || 0} XP</span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {levelInfo.nextLevelXp
-                    ? t('dailyTasks.xpToNextLevel', {
-                        xp: Math.max(0, levelInfo.nextLevelXp - (profile.xp || 0)),
-                        nextLevel: levelInfo.level + 1,
-                      })
-                    : t('dailyTasks.maxLevelReached')}
-                </span>
-              </div>
-            </div>
-            <div className="w-full h-2 rounded-full bg-[#F1F4F2] overflow-hidden">
-              <div
-                className="h-full bg-[#0B5D46] transition-all duration-300"
-                style={{ width: `${levelProgressPct}%` }}
-              />
-            </div>
-          </div>
-        )}
+        <div className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+          <div
+            className="h-full bg-[#F2B632] rounded-full transition-all duration-300"
+            style={{ width: `${dailyProgressPct}%` }}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-white/80">
+          <span className="inline-flex items-center gap-1">
+            <Clock className="w-3 h-3 text-[#F2B632]" />
+            <span>{t('dailyTasks.resetsDaily')}</span>
+          </span>
+          {profile && (
+            <span className="inline-flex items-center gap-1.5 font-mono-tabular">
+              <TrendingUp className="w-3 h-3 text-[#F2B632]" />
+              <span className="font-semibold text-white">
+                Lv{levelInfo.level} · {profile.xp || 0} XP
+              </span>
+              <span className="text-white/60">({levelProgressPct}%)</span>
+            </span>
+          )}
+        </div>
       </section>
+
+      {/* Rounded-full Filter Tabs (matches Tasks mockup: Today / Pending / Done) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button
+          type="button"
+          onClick={() => setTaskFilter('all')}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold min-h-[32px] whitespace-nowrap shrink-0 transition-all ${
+            taskFilter === 'all'
+              ? 'bg-[#0B5345] text-white shadow-sm'
+              : 'bg-[#EFECE2] text-[#18221E] hover:bg-[#E5E0D2]'
+          }`}
+        >
+          Today ({DAILY_TASKS.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTaskFilter('pending')}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold min-h-[32px] whitespace-nowrap shrink-0 transition-all ${
+            taskFilter === 'pending'
+              ? 'bg-[#0B5345] text-white shadow-sm'
+              : 'bg-[#EFECE2] text-[#18221E] hover:bg-[#E5E0D2]'
+          }`}
+        >
+          Pending ({DAILY_TASKS.length - completedCount})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTaskFilter('done')}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold min-h-[32px] whitespace-nowrap shrink-0 transition-all ${
+            taskFilter === 'done'
+              ? 'bg-[#0B5345] text-white shadow-sm'
+              : 'bg-[#EFECE2] text-[#18221E] hover:bg-[#E5E0D2]'
+          }`}
+        >
+          Done ({completedCount})
+        </button>
+      </div>
 
       {/* Live Feedback Banner */}
       {feedback && (
         <div
           className={`rounded-2xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 ${
             feedback.type === 'success'
-              ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#0B5D46]'
+              ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#0B5345]'
               : feedback.type === 'error'
                 ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
-                : 'bg-white border-[#E4E8E5] text-[#111916]'
+                : 'bg-white border-[#E8E3D5] text-[#18221E]'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -536,20 +569,26 @@ export const DailyTasksPage: React.FC = () => {
 
       {/* All Completed Banner */}
       {!loadingClaims && completedCount === DAILY_TASKS.length && (
-        <div className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3.5 flex items-center gap-3 text-sm font-medium text-[#0B5D46]">
-          <Award className="w-5 h-5 shrink-0" />
+        <div className="rounded-2xl bg-[#F2B632]/20 border border-[#D4AF37]/50 px-4 py-3.5 flex items-center gap-3 text-sm font-semibold text-[#5C4305]">
+          <Award className="w-5 h-5 shrink-0 text-[#B5840E]" />
           <span>{t('dailyTasks.allDoneBanner')}</span>
         </div>
       )}
 
       {/* 10 Daily Tasks Grid */}
       {loadingClaims ? (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-10 flex items-center justify-center">
+        <div className="bg-white border border-[#E8E3D5] rounded-3xl p-10 flex items-center justify-center">
           <CircleLoader size="md" />
         </div>
+      ) : filteredTasks.length === 0 ? (
+        <div className="bg-white border border-[#E8E3D5] rounded-3xl p-8 text-center text-sm text-[#5E6B65]">
+          {taskFilter === 'done'
+            ? 'No completed tasks yet today.'
+            : 'All daily tasks are completed!'}
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {DAILY_TASKS.map((task) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 lg:gap-3">
+          {filteredTasks.map((task) => {
             const claim = claimsByTaskId[task.id];
             const isCompleted = Boolean(claim);
             const isVideoTask = task.taskType === 'video_ad';
@@ -560,73 +599,93 @@ export const DailyTasksPage: React.FC = () => {
             return (
               <div
                 key={task.id}
-                className={`rounded-2xl border p-4 flex flex-col justify-between gap-4 transition-colors ${
+                className={`rounded-2xl border p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 transition-all ${
                   isCompleted
-                    ? 'bg-[#F7F8F6] border-[#E4E8E5]'
+                    ? 'bg-[#FAF8F2] border-[#E8E3D5]'
                     : isVisiting
-                      ? 'bg-[#ECFDF5]/40 border-[#0B5D46]/40'
-                      : 'bg-white border-[#E4E8E5]'
+                      ? 'bg-[#ECFDF5]/60 border-[#0B5345]/45 shadow-sm'
+                      : 'bg-white border-[#E8E3D5] hover:border-[#0B5345]/40 shadow-[0_1px_6px_rgba(11,83,69,0.03)]'
                 }`}
               >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#5C6963]">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono-tabular font-semibold text-[#111916]">
-                        {task.order}
-                      </span>
-                      {isVideoTask && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0B5D46]/10 text-[#0B5D46] text-[11px] font-semibold whitespace-nowrap">
-                          <Video className="w-3 h-3 shrink-0" />
-                          <span>{t('dailyTasks.videoAdBadge')}</span>
-                        </span>
-                      )}
-                    </div>
-                    <span className="font-mono-tabular font-semibold text-[#0B5D46] shrink-0">
-                      {isCompleted
-                        ? t('dailyTasks.earnedBadge', { xp: claim.xpEarned })
-                        : t('dailyTasks.xpRange')}
-                    </span>
+                <div className="flex items-start gap-2.5">
+                  {/* Rounded Square Check Indicator (matches Tasks mockup) */}
+                  <div
+                    className={`mt-0.5 w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      isCompleted
+                        ? 'bg-[#0B5345] text-white'
+                        : 'border-2 border-[#0B5345] text-[#0B5345] bg-white'
+                    }`}
+                  >
+                    {isCompleted ? (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    ) : (
+                      <span className="text-[11px] font-bold font-mono-tabular">{task.order}</span>
+                    )}
                   </div>
 
-                  <h2 className="text-sm font-semibold text-[#111916]">{task.title}</h2>
-                  <p className="text-xs text-[#5C6963] leading-relaxed">{task.description}</p>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 min-w-0">
+                        {isVideoTask && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#F2B632]/25 text-[#6D4F06] text-[9.5px] font-bold whitespace-nowrap">
+                            <Video className="w-2.5 h-2.5 shrink-0" />
+                            <span>{t('dailyTasks.videoAdBadge')}</span>
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-mono-tabular font-bold text-[#B5840E] shrink-0">
+                        {isCompleted
+                          ? t('dailyTasks.earnedBadge', { xp: claim.xpEarned })
+                          : t('dailyTasks.xpRange')}
+                      </span>
+                    </div>
+
+                    <h2
+                      className={`text-[13.5px] font-bold leading-snug ${
+                        isCompleted ? 'line-through text-[#5E6B65]' : 'text-[#18221E]'
+                      }`}
+                    >
+                      {task.title}
+                    </h2>
+                    <p className="text-[11.5px] text-[#5E6B65] leading-snug">{task.description}</p>
+                  </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#F1F4F2] flex items-center justify-between gap-3">
+                <div className="pt-2 border-t border-[#F0ECE0] flex items-center justify-between gap-2">
                   {isCompleted ? (
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5D46]">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0B5345]">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>{t('dailyTasks.completed')}</span>
                     </div>
                   ) : isClaiming ? (
-                    <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0B5D46]">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0B5345]">
                       <CircleLoader size="xs" />
                       <span>{t('dailyTasks.claiming')}</span>
                     </div>
                   ) : isVideoTask ? (
                     <>
-                      <span className="text-xs text-[#5C6963] truncate">
+                      <span className="text-[11px] text-[#5E6B65] truncate">
                         {t('dailyTasks.vastSponsorLabel')}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleOpenVideoAdTask(task)}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                        className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#0B5345] text-white text-[11.5px] font-semibold hover:bg-[#083F35] transition-colors whitespace-nowrap shrink-0 min-h-[32px] shadow-sm"
                       >
-                        <PlayCircle className="w-4 h-4 shrink-0" />
+                        <PlayCircle className="w-3.5 h-3.5 shrink-0 text-[#F2B632]" />
                         <span>{t('dailyTasks.watchVideoAd')}</span>
                       </button>
                     </>
                   ) : isVisiting ? (
                     <div className="w-full flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-[#0B5D46]">
+                      <span className="text-[11px] font-semibold text-[#0B5345]">
                         {t('dailyTasks.visitingHint')}
                       </span>
                       {showManualClaim && (
                         <button
                           type="button"
                           onClick={() => void claimTaskXp(task.id)}
-                          className="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] whitespace-nowrap shrink-0 min-h-[40px]"
+                          className="inline-flex items-center justify-center px-3 py-1.5 rounded-full bg-[#0B5345] text-white text-[11.5px] font-semibold hover:bg-[#083F35] whitespace-nowrap shrink-0 min-h-[32px]"
                         >
                           {t('dailyTasks.claimXp')}
                         </button>
@@ -634,7 +693,7 @@ export const DailyTasksPage: React.FC = () => {
                     </div>
                   ) : (
                     <>
-                      <span className="text-xs text-[#5C6963] truncate">
+                      <span className="text-[11px] text-[#5E6B65] truncate">
                         affectionatestorage.com
                       </span>
                       <a
@@ -642,10 +701,10 @@ export const DailyTasksPage: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => handleTaskLinkClick(e, task)}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                        className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#0B5345] text-white text-[11.5px] font-semibold hover:bg-[#083F35] transition-colors whitespace-nowrap shrink-0 min-h-[32px] shadow-sm"
                       >
                         <span>{t('dailyTasks.openLink')}</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </>
                   )}

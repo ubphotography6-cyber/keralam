@@ -258,27 +258,27 @@ export const PostDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto p-10 flex items-center justify-center">
+      <div className="w-full max-w-3xl mx-auto p-10 flex items-center justify-center">
         <CircleLoader size="md" />
       </div>
     );
   }
 
   if (!post) {
-    return <div className="max-w-2xl mx-auto p-6 text-center text-sm text-[#5C6963]">{t('feed.noPosts')}</div>;
+    return <div className="w-full max-w-3xl mx-auto p-6 text-center text-sm text-[#5E6B65]">{t('feed.noPosts')}</div>;
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
+    <div className="w-full max-w-3xl mx-auto min-w-0 space-y-4">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#E4E8E5] bg-white"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#E8E3D5] bg-white"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <span className="text-sm font-semibold font-mono-tabular text-[#5C6963]">
+        <span className="text-sm font-semibold font-mono-tabular text-[#5E6B65]">
           #{post.numericId}
         </span>
       </div>
@@ -295,8 +295,8 @@ export const PostDetailPage: React.FC = () => {
       />
 
       {/* Comments Section */}
-      <section className="bg-white border border-[#E4E8E5] rounded-2xl p-4 md:p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-[#111916]">
+      <section className="bg-white border border-[#E8E3D5] rounded-2xl p-4 md:p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-[#18221E]">
           {t('postDetail.comments')} ({comments.length})
         </h2>
 
@@ -311,21 +311,21 @@ export const PostDetailPage: React.FC = () => {
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder={t('postDetail.addComment')}
-            className="flex-1 rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[44px] focus:outline-none focus:border-[#0B5D46]"
+            className="flex-1 rounded-xl border border-[#E8E3D5] px-3.5 py-2.5 text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
           />
           <button
             type="submit"
             disabled={submitting || !commentText.trim()}
-            className="px-4 rounded-xl bg-[#0B5D46] text-white flex items-center justify-center disabled:opacity-50 min-h-[44px] min-w-[44px]"
+            className="px-4 rounded-xl bg-[#0B5345] text-white flex items-center justify-center disabled:opacity-50 min-h-[44px] min-w-[44px]"
           >
             <Send className="w-4 h-4" />
           </button>
         </form>
 
         {comments.length === 0 ? (
-          <p className="text-xs text-[#5C6963] py-4 text-center">{t('postDetail.noComments')}</p>
+          <p className="text-xs text-[#5E6B65] py-4 text-center">{t('postDetail.noComments')}</p>
         ) : (
-          <div className="divide-y divide-[#F1F4F2]">
+          <div className="divide-y divide-[#EFECE2]">
             {comments
               .filter((c) => !blockedUserIds.has(c.authorId) && !blockedByUserIds.has(c.authorId))
               .map((comment) => {
@@ -336,13 +336,13 @@ export const PostDetailPage: React.FC = () => {
                       <div className="flex items-center gap-2 text-xs">
                         <Link
                           to={`/profile/${comment.authorId}`}
-                          className="font-semibold text-[#111916] hover:text-[#0B5D46]"
+                          className="font-semibold text-[#18221E] hover:text-[#0B5345]"
                         >
                           {comment.authorName}
                         </Link>
-                        <span className="text-[#0B5D46] font-medium">Lv{comment.authorLevel}</span>
+                        <span className="text-[#0B5345] font-medium">Lv{comment.authorLevel}</span>
                       </div>
-                      <p className="mt-1 text-sm text-[#36423D] break-words">{comment.text}</p>
+                      <p className="mt-1 text-sm text-[#394640] break-words">{comment.text}</p>
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
@@ -351,7 +351,7 @@ export const PostDetailPage: React.FC = () => {
                           type="button"
                           onClick={() => handleDeleteComment(comment.id)}
                           aria-label={t('common.delete')}
-                          className="p-2 rounded-lg text-[#5C6963] hover:text-[#B91C1C] hover:bg-[#FEF2F2]"
+                          className="p-2 rounded-lg text-[#5E6B65] hover:text-[#B91C1C] hover:bg-[#FEF2F2]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -367,7 +367,7 @@ export const PostDetailPage: React.FC = () => {
                             })
                           }
                           aria-label={t('feed.report')}
-                          className="p-2 rounded-lg text-[#5C6963] hover:text-[#B91C1C] hover:bg-[#FEF2F2]"
+                          className="p-2 rounded-lg text-[#5E6B65] hover:text-[#B91C1C] hover:bg-[#FEF2F2]"
                         >
                           <Flag className="w-3.5 h-3.5" />
                         </button>

@@ -46,6 +46,7 @@ import { CircleLoader } from '../components/CircleLoader';
 import { calculateLevelFromXp } from '../utils/moderation';
 import { replaceProfileAvatar } from '../utils/cloudinary';
 import { handleFirestoreError, OperationType } from '../utils/firestoreErrors';
+import { getInitials } from '../utils/avatarColors';
 import type { Post, UserProfile } from '../types';
 
 export const ProfilePage: React.FC = () => {
@@ -410,7 +411,7 @@ export const ProfilePage: React.FC = () => {
   }
 
   if (!viewProfile) {
-    return <div className="max-w-3xl mx-auto p-8 text-center text-sm text-[#5C6963]">{t('feed.noPosts')}</div>;
+    return <div className="max-w-3xl mx-auto p-8 text-center text-sm text-[#5E6B65]">{t('feed.noPosts')}</div>;
   }
 
   const levelInfo = calculateLevelFromXp(
@@ -421,53 +422,33 @@ export const ProfilePage: React.FC = () => {
   const displayedPosts = activeTab === 'saved' && isOwn ? savedPosts : userPosts;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
-      {/* Profile Summary Card */}
-      <div className="bg-white border border-[#E4E8E5] rounded-2xl p-5 md:p-6 space-y-5">
-        {viewProfile.isBanned && (
-          <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-semibold flex items-center justify-between gap-2">
-            <span>
-              {t('admin.bannedStatus')}
-              {viewProfile.banReason ? `: ${viewProfile.banReason}` : ''}
-            </span>
-          </div>
-        )}
-        {isBlocked && (
-          <div className="p-3 rounded-xl bg-[#FEF2F2] text-[#B91C1C] text-xs font-medium">
-            {t('profile.blockedBanner')}
-          </div>
-        )}
+    <div className="w-full max-w-5xl mx-auto min-w-0 space-y-4 lg:space-y-5">
+      {/* Profile Summary Card (matches Profile mockup) */}
+      <div className="bg-white border border-[#E8E3D5] rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(11,83,69,0.05)]">
+        {/* Deep Emerald Top Banner Header */}
+        <div className="h-20 sm:h-24 bg-gradient-to-br from-[#0B5345] via-[#0F6554] to-[#083E33] relative">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_25%,rgba(242,182,50,0.18),transparent_55%)]" />
+        </div>
 
-        {avatarFeedback && (
-          <div
-            className={`p-3 rounded-xl text-xs font-medium ${
-              avatarFeedback.type === 'error'
-                ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                : 'bg-[#ECFDF5] text-[#0B5D46]'
-            }`}
-          >
-            {avatarFeedback.text}
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="px-3.5 sm:px-5 pb-4 space-y-3">
+          {/* Overlapping Avatar + Right-aligned Primary Action */}
+          <div className="flex items-end justify-between gap-2.5 -mt-9 sm:-mt-10 relative z-10">
             <div className="relative shrink-0">
               {viewProfile.avatarUrl ? (
                 <img
                   src={viewProfile.avatarUrl}
                   alt={viewProfile.name}
                   referrerPolicy="no-referrer"
-                  className="w-20 h-20 rounded-full object-cover border border-[#E4E8E5]"
+                  className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full object-cover ring-[3px] ring-white bg-white shadow-md"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-full bg-[#0B5D46]/10 text-[#0B5D46] flex items-center justify-center text-2xl font-bold">
-                  {viewProfile.name.charAt(0).toUpperCase()}
+                <div className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full bg-[#B5840E] text-white ring-[3px] ring-white flex items-center justify-center text-2xl font-extrabold shadow-md">
+                  {getInitials(viewProfile.name)}
                 </div>
               )}
 
               {uploadingAvatar && (
-                <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-black/45 flex items-center justify-center">
                   <CircleLoader size="sm" tone="light" />
                 </div>
               )}
@@ -476,9 +457,9 @@ export const ProfilePage: React.FC = () => {
                 <label
                   aria-label={t('profile.changePhoto')}
                   title={t('profile.changePhoto')}
-                  className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#0B5D46] text-white border-2 border-white flex items-center justify-center cursor-pointer hover:bg-[#094B38] shadow-sm"
+                  className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[#0B5345] text-white ring-2 ring-white flex items-center justify-center cursor-pointer hover:bg-[#083F35] shadow-sm transition-colors"
                 >
-                  <Camera className="w-3.5 h-3.5" />
+                  <Camera className="w-3 h-3" />
                   <input
                     type="file"
                     accept="image/*"
@@ -490,251 +471,283 @@ export const ProfilePage: React.FC = () => {
               )}
             </div>
 
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold text-[#111916]">{viewProfile.name}</h1>
-                <span className="text-xs font-semibold text-[#0B5D46]">
-                  Lv{levelInfo.level} · {levelInfo.en}
-                </span>
-              </div>
-              <p className="text-xs text-[#5C6963] font-mono-tabular">
-                {t('profile.userId')}: {viewProfile.numericId}
-                {isOwn && myProfile?.district && myProfile.district !== 'private'
-                  ? ` · ${
-                      myProfile.city
-                        ? `${getCityLabel(myProfile.city, myProfile.district)}, ${getDistrictLabel(myProfile.district)}`
-                        : getDistrictLabel(myProfile.district)
-                    }`
-                  : ''}
-                {viewProfile.gender
-                  ? ` · ${
-                      viewProfile.gender === 'male'
-                        ? t('profile.male')
-                        : viewProfile.gender === 'female'
-                          ? t('profile.female')
-                          : t('profile.otherGender')
-                    }`
-                  : ''}
-              </p>
-              {viewProfile.bio && (
-                <p className="text-sm text-[#36423D] pt-1 max-w-lg">{viewProfile.bio}</p>
-              )}
-              {isOwn && !isProfileComplete(myProfile) && (
-                <div className="pt-1.5">
+            <div className="flex flex-wrap items-center justify-end gap-1.5 pb-0.5">
+              {isOwn ? (
+                <>
                   <Link
-                    to="/complete-profile"
-                    className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#0B5D46]/10 text-[#0B5D46] text-xs font-semibold hover:bg-[#0B5D46]/15"
+                    to="/profile/edit"
+                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border-[1.5px] border-[#0B5345] text-[11px] font-bold text-[#0B5345] hover:bg-[#0B5345] hover:text-white transition-colors min-h-[34px]"
                   >
-                    {t('profile.completeNow')}
+                    <Edit3 className="w-3 h-3" />
+                    <span>{t('profile.editProfile')}</span>
                   </Link>
-                </div>
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0B5345] text-white text-[11px] font-semibold hover:bg-[#083F35] min-h-[34px] transition-colors"
+                    >
+                      <Shield className="w-3 h-3 text-[#F2B632]" />
+                      <span>{t('nav.admin')}</span>
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleFollowToggle}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold min-h-[40px] transition-colors ${
+                      followStatus === 'none'
+                        ? 'bg-[#0B5345] text-white hover:bg-[#083F35]'
+                        : 'border-2 border-[#0B5345] text-[#0B5345] hover:bg-[#EFECE2]'
+                    }`}
+                  >
+                    {followStatus === 'approved' ? (
+                      <>
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>{t('profile.unfollow')}</span>
+                      </>
+                    ) : followStatus === 'pending' ? (
+                      <span>{t('profile.requested')}</span>
+                    ) : (
+                      <>
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>{t('profile.follow')}</span>
+                      </>
+                    )}
+                  </button>
+
+                  {!isBlocked && !amBlocked && viewProfile.whoCanMessage === 'everyone' && (
+                    <button
+                      type="button"
+                      onClick={handleStartChat}
+                      title={
+                        !canInitiateNewPrivateChat && !hasExistingPrivateChat
+                          ? t('chat.firstMessageMinLevelError', {
+                              required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
+                              current: myProfile?.level || 1,
+                            })
+                          : undefined
+                      }
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold min-h-[40px] transition-colors ${
+                        !canInitiateNewPrivateChat && !hasExistingPrivateChat
+                          ? 'border-[#E8E3D5] bg-[#EFECE2] text-[#5E6B65]'
+                          : 'border-[#E8E3D5] bg-white text-[#18221E] hover:bg-[#EFECE2]'
+                      }`}
+                    >
+                      <MessageSquare className="w-3.5 h-3.5 text-[#0B5345]" />
+                      <span>{t('chat.startChat')}</span>
+                      {!canInitiateNewPrivateChat && !hasExistingPrivateChat && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] text-[#B5840E]">
+                          <Lock className="w-3 h-3" />
+                          Lv{MIN_FIRST_PRIVATE_CHAT_LEVEL}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {isOwn ? (
-              <>
+          {viewProfile.isBanned && (
+            <div className="p-3 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-semibold">
+              {t('admin.bannedStatus')}
+              {viewProfile.banReason ? `: ${viewProfile.banReason}` : ''}
+            </div>
+          )}
+          {isBlocked && (
+            <div className="p-3 rounded-2xl bg-[#FEF2F2] text-[#B91C1C] text-xs font-medium">
+              {t('profile.blockedBanner')}
+            </div>
+          )}
+
+          {avatarFeedback && (
+            <div
+              className={`p-3 rounded-2xl text-xs font-medium ${
+                avatarFeedback.type === 'error'
+                  ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                  : 'bg-[#ECFDF5] text-[#0B5345]'
+              }`}
+            >
+              {avatarFeedback.text}
+            </div>
+          )}
+
+          {/* Identity, Location, Bio & Gold Badge */}
+          <div className="space-y-1">
+            <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#18221E] leading-tight">
+              {viewProfile.name}
+            </h1>
+            <p className="text-[11px] sm:text-xs text-[#5E6B65] font-mono-tabular leading-tight">
+              @{viewProfile.numericId}
+              {isOwn && myProfile?.district && myProfile.district !== 'private'
+                ? ` · ${
+                    myProfile.city
+                      ? `${getCityLabel(myProfile.city, myProfile.district)}, ${getDistrictLabel(myProfile.district)}`
+                      : getDistrictLabel(myProfile.district)
+                  }`
+                : ''}
+              {viewProfile.gender
+                ? ` · ${
+                    viewProfile.gender === 'male'
+                      ? t('profile.male')
+                      : viewProfile.gender === 'female'
+                        ? t('profile.female')
+                        : t('profile.otherGender')
+                  }`
+                : ''}
+            </p>
+            {viewProfile.bio && (
+              <p className="text-xs sm:text-[13px] text-[#394640] pt-0.5 max-w-xl leading-snug">
+                {viewProfile.bio}
+              </p>
+            )}
+            <div className="pt-1 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F2B632] text-[#18221E] text-[11px] font-bold shadow-sm">
+                Lv{levelInfo.level} · {levelInfo.en}
+              </span>
+              {isOwn && !isProfileComplete(myProfile) && (
                 <Link
-                  to="/profile/edit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#D4DCD7] text-xs font-semibold text-[#111916] hover:bg-[#F7F8F6] min-h-[40px]"
+                  to="/complete-profile"
+                  className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#0B5345]/10 text-[#0B5345] text-[11px] font-semibold hover:bg-[#0B5345]/15"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  <span>{t('profile.editProfile')}</span>
+                  {t('profile.completeNow')}
                 </Link>
-                {isAdmin && (
-                  <Link
-                    to="/admin"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] min-h-[40px]"
-                  >
-                    <Shield className="w-3.5 h-3.5" />
-                    <span>{t('nav.admin')}</span>
-                  </Link>
-                )}
-              </>
-            ) : (
-              <>
+              )}
+            </div>
+          </div>
+
+          {/* Secondary Action Row for Other Users (Block, Report, Admin Ban) */}
+          {!isOwn && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleBlockToggle}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#E8E3D5] text-xs font-medium text-[#5E6B65] hover:text-[#B91C1C] hover:bg-[#FEF2F2] min-h-[36px] transition-colors"
+              >
+                <Ban className="w-3.5 h-3.5" />
+                <span>{isBlocked ? t('profile.unblockUser') : t('profile.blockUser')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setReportOpen(true)}
+                aria-label={t('feed.report')}
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full border border-[#E8E3D5] text-[#5E6B65] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
+              >
+                <Flag className="w-3.5 h-3.5" />
+              </button>
+
+              {isAdmin && (
                 <button
                   type="button"
-                  onClick={handleFollowToggle}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold min-h-[40px] ${
-                    followStatus === 'none'
-                      ? 'bg-[#0B5D46] text-white hover:bg-[#094B38]'
-                      : 'border border-[#D4DCD7] text-[#111916] hover:bg-[#F7F8F6]'
+                  disabled={adminBanBusy}
+                  onClick={() => {
+                    if (viewProfile.isBanned) {
+                      void handleAdminBanUpdate(false, '');
+                    } else {
+                      setAdminBanReason(t('admin.defaultBanReason'));
+                      setAdminBanModalOpen(true);
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[36px] disabled:opacity-50 ${
+                    viewProfile.isBanned
+                      ? 'bg-[#0B5345] text-white hover:bg-[#083F35]'
+                      : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] hover:bg-[#FEE2E2]'
                   }`}
                 >
-                  {followStatus === 'approved' ? (
+                  {viewProfile.isBanned ? (
                     <>
                       <UserCheck className="w-3.5 h-3.5" />
-                      <span>{t('profile.unfollow')}</span>
+                      <span>{t('admin.unban')}</span>
                     </>
-                  ) : followStatus === 'pending' ? (
-                    <span>{t('profile.requested')}</span>
                   ) : (
                     <>
-                      <UserPlus className="w-3.5 h-3.5" />
-                      <span>{t('profile.follow')}</span>
+                      <Shield className="w-3.5 h-3.5" />
+                      <span>{t('admin.ban')}</span>
                     </>
                   )}
                 </button>
-
-                {!isBlocked && !amBlocked && viewProfile.whoCanMessage === 'everyone' && (
-                  <button
-                    type="button"
-                    onClick={handleStartChat}
-                    title={
-                      !canInitiateNewPrivateChat && !hasExistingPrivateChat
-                        ? t('chat.firstMessageMinLevelError', {
-                            required: MIN_FIRST_PRIVATE_CHAT_LEVEL,
-                            current: myProfile?.level || 1,
-                          })
-                        : undefined
-                    }
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-semibold min-h-[40px] ${
-                      !canInitiateNewPrivateChat && !hasExistingPrivateChat
-                        ? 'border-[#E4E8E5] bg-[#F7F8F6] text-[#5C6963]'
-                        : 'border-[#D4DCD7] text-[#111916] hover:bg-[#F7F8F6]'
-                    }`}
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>{t('chat.startChat')}</span>
-                    {!canInitiateNewPrivateChat && !hasExistingPrivateChat && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] text-[#B47B1E]">
-                        <Lock className="w-3 h-3" />
-                        Lv{MIN_FIRST_PRIVATE_CHAT_LEVEL}
-                      </span>
-                    )}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleBlockToggle}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E4E8E5] text-xs font-medium text-[#5C6963] hover:text-[#B91C1C] min-h-[40px]"
-                >
-                  <Ban className="w-3.5 h-3.5" />
-                  <span>{isBlocked ? t('profile.unblockUser') : t('profile.blockUser')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setReportOpen(true)}
-                  aria-label={t('feed.report')}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-[#E4E8E5] text-[#5C6963] hover:text-[#B91C1C]"
-                >
-                  <Flag className="w-4 h-4" />
-                </button>
-
-                {isAdmin && (
-                  <button
-                    type="button"
-                    disabled={adminBanBusy}
-                    onClick={() => {
-                      if (viewProfile.isBanned) {
-                        void handleAdminBanUpdate(false, '');
-                      } else {
-                        setAdminBanReason(t('admin.defaultBanReason'));
-                        setAdminBanModalOpen(true);
-                      }
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold min-h-[40px] disabled:opacity-50 ${
-                      viewProfile.isBanned
-                        ? 'bg-[#0B5D46] text-white hover:bg-[#094B38]'
-                        : 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] hover:bg-[#FEE2E2]'
-                    }`}
-                  >
-                    {viewProfile.isBanned ? (
-                      <>
-                        <UserCheck className="w-3.5 h-3.5" />
-                        <span>{t('admin.unban')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Shield className="w-3.5 h-3.5" />
-                        <span>{t('admin.ban')}</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Own XP Progress & Daily Tasks Shortcut */}
-        {isOwn && (
-          <div className="pt-4 border-t border-[#F1F4F2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#111916]">
-                  {t('profile.xpProgress')} · Lv{levelInfo.level}
-                </span>
-                <span className="font-mono-tabular text-[#5C6963]">
-                  {viewProfile.xp || 0}
-                  {levelInfo.nextLevelXp ? ` / ${levelInfo.nextLevelXp} XP` : ' XP'}
-                </span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-[#F1F4F2] overflow-hidden">
-                <div
-                  className="h-full bg-[#0B5D46]"
-                  style={{
-                    width: `${
-                      levelInfo.nextLevelXp
-                        ? Math.min(100, ((viewProfile.xp || 0) / levelInfo.nextLevelXp) * 100)
-                        : 100
-                    }%`,
-                  }}
-                />
-              </div>
+              )}
             </div>
-            <Link
-              to="/daily-tasks"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5D46] text-white text-xs font-semibold hover:bg-[#094B38] whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              <ListChecks className="w-3.5 h-3.5" />
-              <span>{t('dailyTasks.title')}</span>
-            </Link>
-          </div>
-        )}
+          )}
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[#F1F4F2] text-center">
-          <div>
-            <p className="text-lg font-bold font-mono-tabular text-[#111916]">
-              {viewProfile.postsCount || userPosts.length}
-            </p>
-            <p className="text-xs text-[#5C6963]">{t('profile.posts')}</p>
+          {/* Centered Stats Row (matches Profile mockup) */}
+          <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#F0ECE0] text-center">
+            <div>
+              <p className="text-base sm:text-lg font-extrabold font-mono-tabular text-[#18221E] leading-tight">
+                {viewProfile.postsCount || userPosts.length}
+              </p>
+              <p className="text-[11px] text-[#5E6B65] font-medium">{t('profile.posts')}</p>
+            </div>
+            <div>
+              <p className="text-base sm:text-lg font-extrabold font-mono-tabular text-[#18221E] leading-tight">
+                {viewProfile.followersCount || 0}
+              </p>
+              <p className="text-[11px] text-[#5E6B65] font-medium">{t('profile.followers')}</p>
+            </div>
+            <div>
+              <p className="text-base sm:text-lg font-extrabold font-mono-tabular text-[#18221E] leading-tight">
+                {viewProfile.followingCount || 0}
+              </p>
+              <p className="text-[11px] text-[#5E6B65] font-medium">{t('profile.following')}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-lg font-bold font-mono-tabular text-[#111916]">
-              {viewProfile.followersCount || 0}
-            </p>
-            <p className="text-xs text-[#5C6963]">{t('profile.followers')}</p>
-          </div>
-          <div>
-            <p className="text-lg font-bold font-mono-tabular text-[#111916]">
-              {viewProfile.followingCount || 0}
-            </p>
-            <p className="text-xs text-[#5C6963]">{t('profile.following')}</p>
-          </div>
+
+          {/* Own XP Progress & Daily Tasks Shortcut */}
+          {isOwn && (
+            <div className="px-3 py-2 rounded-xl bg-[#FAF8F2] border border-[#E8E3D5] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
+              <div className="flex-1 min-w-[140px] space-y-1">
+                <div className="flex items-center justify-between text-[11px] leading-tight">
+                  <span className="font-bold text-[#18221E]">
+                    {t('profile.xpProgress')} · Lv{levelInfo.level}
+                  </span>
+                  <span className="font-mono-tabular text-[#5E6B65]">
+                    {viewProfile.xp || 0}
+                    {levelInfo.nextLevelXp ? ` / ${levelInfo.nextLevelXp} XP` : ' XP'}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-[#EFECE2] overflow-hidden">
+                  <div
+                    className="h-full bg-[#F2B632] rounded-full transition-all"
+                    style={{
+                      width: `${
+                        levelInfo.nextLevelXp
+                          ? Math.min(100, ((viewProfile.xp || 0) / levelInfo.nextLevelXp) * 100)
+                          : 100
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <Link
+                to="/daily-tasks"
+                className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-[#0B5345] text-white text-[11px] font-semibold hover:bg-[#083F35] whitespace-nowrap shrink-0 min-h-[32px] transition-colors"
+              >
+                <ListChecks className="w-3 h-3 text-[#F2B632]" />
+                <span>{t('dailyTasks.title')}</span>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Pending Follow Requests (Own Profile) */}
       {isOwn && pendingRequests.length > 0 && (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-[#111916]">{t('profile.followRequests')}</h2>
-          <div className="divide-y divide-[#F1F4F2]">
+        <div className="bg-white border border-[#E8E3D5] rounded-3xl p-4 sm:p-5 space-y-3">
+          <h2 className="text-sm font-bold text-[#18221E]">{t('profile.followRequests')}</h2>
+          <div className="divide-y divide-[#F0ECE0]">
             {pendingRequests.map((req) => (
-              <div key={req.uid} className="py-2 flex items-center justify-between gap-3">
-                <Link to={`/profile/${req.uid}`} className="text-sm font-medium text-[#111916] hover:underline">
+              <div key={req.uid} className="py-2.5 flex items-center justify-between gap-3">
+                <Link to={`/profile/${req.uid}`} className="text-sm font-semibold text-[#18221E] hover:underline">
                   {req.name}
                 </Link>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleFollowRequestAction(req.uid, true)}
-                    className="px-3 py-1.5 rounded-lg bg-[#0B5D46] text-white text-xs font-medium inline-flex items-center gap-1"
+                    className="px-3.5 py-1.5 rounded-full bg-[#0B5345] text-white text-xs font-semibold inline-flex items-center gap-1"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>{t('profile.approve')}</span>
@@ -742,7 +755,7 @@ export const ProfilePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleFollowRequestAction(req.uid, false)}
-                    className="px-3 py-1.5 rounded-lg border border-[#D4DCD7] text-xs font-medium text-[#5C6963] inline-flex items-center gap-1"
+                    className="px-3.5 py-1.5 rounded-full border border-[#E8E3D5] text-xs font-semibold text-[#5E6B65] inline-flex items-center gap-1 hover:bg-[#EFECE2]"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>{t('profile.reject')}</span>
@@ -756,62 +769,76 @@ export const ProfilePage: React.FC = () => {
 
       {/* Tabs */}
       {isOwn && (
-        <div className="flex items-center gap-2 bg-white border border-[#E4E8E5] rounded-2xl p-1.5">
+        <div className="flex items-center gap-1 bg-[#EFECE2] rounded-full p-0.5">
           <button
             type="button"
             onClick={() => setActiveTab('posts')}
-            className={`flex-1 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[40px] ${
-              activeTab === 'posts' ? 'bg-[#0B5D46] text-white' : 'text-[#5C6963]'
+            className={`flex-1 py-1.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 min-h-[34px] transition-all ${
+              activeTab === 'posts'
+                ? 'bg-[#0B5345] text-white shadow-sm'
+                : 'text-[#5E6B65] hover:text-[#18221E]'
             }`}
           >
-            <Grid className="w-4 h-4" />
+            <Grid className="w-3.5 h-3.5" />
             <span>{t('profile.postsTab')}</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('saved')}
-            className={`flex-1 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[40px] ${
-              activeTab === 'saved' ? 'bg-[#0B5D46] text-white' : 'text-[#5C6963]'
+            className={`flex-1 py-1.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 min-h-[34px] transition-all ${
+              activeTab === 'saved'
+                ? 'bg-[#0B5345] text-white shadow-sm'
+                : 'text-[#5E6B65] hover:text-[#18221E]'
             }`}
           >
-            <Bookmark className="w-4 h-4" />
+            <Bookmark className="w-3.5 h-3.5" />
             <span>{t('profile.savedTab')}</span>
           </button>
         </div>
       )}
 
-      {/* Private Account Gate or Posts Grid */}
+      {/* Private Account Gate or Tight 3-Column Square Posts Grid */}
       {!isOwn && viewProfile.isPrivate && followStatus !== 'approved' && !isAdmin ? (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-10 text-center space-y-2">
-          <Lock className="w-6 h-6 text-[#5C6963] mx-auto" />
-          <p className="text-sm text-[#5C6963]">{t('feed.privateAccountNotice')}</p>
+        <div className="bg-white border border-[#E8E3D5] rounded-3xl p-10 text-center space-y-2">
+          <Lock className="w-6 h-6 text-[#5E6B65] mx-auto" />
+          <p className="text-sm text-[#5E6B65]">{t('feed.privateAccountNotice')}</p>
         </div>
       ) : displayedPosts.length === 0 ? (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-8 text-center text-sm text-[#5C6963]">
+        <div className="bg-white border border-[#E8E3D5] rounded-3xl p-8 text-center text-sm text-[#5E6B65]">
           {t('feed.noPosts')}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {displayedPosts.map((p) => (
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1 sm:gap-2 rounded-2xl overflow-hidden">
+          {displayedPosts.map((p, idx) => (
             <Link
               key={p.id}
               to={`/post/${p.id}`}
-              className="group bg-white border border-[#E4E8E5] rounded-2xl overflow-hidden aspect-square flex flex-col justify-between hover:border-[#0B5D46] transition-colors"
+              className={`group overflow-hidden aspect-square flex flex-col justify-between transition-opacity hover:opacity-90 ${
+                p.images && p.images.length > 0
+                  ? 'bg-[#E8EFEA]'
+                  : idx % 3 === 0
+                  ? 'bg-[#D3E3DC] text-[#0B5345]'
+                  : idx % 3 === 1
+                  ? 'bg-[#F3DFAA] text-[#5C4305]'
+                  : 'bg-[#DFECE6] text-[#0B5345]'
+              }`}
             >
               {p.images && p.images.length > 0 ? (
                 <img
                   src={p.images[0].secure_url}
                   alt={p.title}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform"
                 />
               ) : (
-                <div className="p-3.5 flex flex-col justify-between h-full">
-                  <span className="text-[11px] font-mono-tabular text-[#0B5D46]">
+                <div className="p-2.5 sm:p-3.5 flex flex-col justify-between h-full">
+                  <span className="text-[10px] font-mono-tabular font-bold opacity-75">
                     #{p.numericId}
                   </span>
-                  <p className="text-xs font-semibold text-[#111916] line-clamp-3">{p.title}</p>
-                  <span className="text-[11px] text-[#5C6963]">
+                  <p className="text-[11px] sm:text-xs font-bold line-clamp-3 leading-snug">
+                    {p.title}
+                  </p>
+                  <span className="text-[10px] font-semibold opacity-80">
                     {p.likesCount} ♥ · {p.commentsCount} 💬
                   </span>
                 </div>
@@ -830,16 +857,16 @@ export const ProfilePage: React.FC = () => {
       />
 
       {adminBanModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E4E8E5] p-5 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 pt-safe pb-safe">
+          <div className="w-full max-w-md rounded-3xl bg-white border border-[#E8E3D5] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-2 text-[#B91C1C]">
               <Ban className="w-5 h-5" />
-              <h3 className="text-base font-bold text-[#111916]">
+              <h3 className="text-base font-bold text-[#18221E]">
                 {t('admin.banUserTitle')}: {viewProfile.name}
               </h3>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#111916]">
+              <label className="block text-xs font-medium text-[#18221E]">
                 {t('admin.banReasonLabel')}
               </label>
               <input
@@ -848,7 +875,7 @@ export const ProfilePage: React.FC = () => {
                 value={adminBanReason}
                 onChange={(e) => setAdminBanReason(e.target.value)}
                 placeholder={t('admin.banReasonPlaceholder')}
-                className="w-full rounded-xl border border-[#D4DCD7] px-3.5 py-2.5 text-sm min-h-[42px]"
+                className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-4 py-2.5 text-sm min-h-[42px] focus:outline-none focus:border-[#0B5345]"
               />
             </div>
             <div className="flex items-center justify-end gap-2">
@@ -859,7 +886,7 @@ export const ProfilePage: React.FC = () => {
                   setAdminBanModalOpen(false);
                   setAdminBanReason('');
                 }}
-                className="px-4 py-2 rounded-xl border border-[#D4DCD7] text-xs font-semibold text-[#5C6963] min-h-[40px]"
+                className="px-4 py-2 rounded-full border border-[#E8E3D5] text-xs font-semibold text-[#5E6B65] hover:bg-[#EFECE2] min-h-[40px]"
               >
                 {t('common.cancel')}
               </button>
@@ -867,7 +894,7 @@ export const ProfilePage: React.FC = () => {
                 type="button"
                 disabled={adminBanBusy}
                 onClick={() => void handleAdminBanUpdate(true, adminBanReason)}
-                className="px-4 py-2 rounded-xl bg-[#B91C1C] text-white text-xs font-semibold hover:bg-[#991B1B] disabled:opacity-50 min-h-[40px]"
+                className="px-5 py-2 rounded-full bg-[#B91C1C] text-white text-xs font-semibold hover:bg-[#991B1B] disabled:opacity-50 min-h-[40px]"
               >
                 {adminBanBusy ? <CircleLoader size="xs" tone="light" /> : t('admin.confirmBan')}
               </button>

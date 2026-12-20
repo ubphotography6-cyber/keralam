@@ -101,10 +101,10 @@ export const SavedPostsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
+    <div className="w-full max-w-5xl mx-auto min-w-0 space-y-4 lg:space-y-5">
       <div className="flex items-center gap-2.5">
-        <Bookmark className="w-5 h-5 text-[#0B5D46]" />
-        <h1 className="text-xl font-bold text-[#111916]">{t('nav.saved')}</h1>
+        <Bookmark className="w-5 h-5 text-[#0B5345] shrink-0" />
+        <h1 className="fluid-page-title font-extrabold tracking-tight text-[#18221E]">{t('nav.saved')}</h1>
       </div>
 
       {loading ? (
@@ -112,11 +112,11 @@ export const SavedPostsPage: React.FC = () => {
           <CircleLoader size="md" />
         </div>
       ) : posts.length === 0 ? (
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl p-8 text-center text-sm text-[#5C6963]">
+        <div className="bg-white border border-[#E8E3D5] rounded-3xl p-8 text-center text-sm text-[#5E6B65] shadow-[0_2px_12px_rgba(11,83,69,0.04)]">
           {t('feed.noPosts')}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-start">
           {posts.map((post) => (
             <PostCard
               key={post.id}

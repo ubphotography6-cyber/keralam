@@ -187,14 +187,14 @@ export const AuthPage: React.FC = () => {
   // Banned User Gate
   if (bannedReason) {
     return (
-      <div className="min-h-[100dvh] bg-[#F7F8F6] flex items-center justify-center p-3 sm:p-4 pb-safe">
-        <div className="max-w-md w-full bg-white border border-[#E4E8E5] rounded-2xl p-5 sm:p-6 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center mx-auto">
+      <div className="min-h-[100dvh] bg-[#FAF8F2] flex items-center justify-center p-4 pb-safe">
+        <div className="max-w-md w-full bg-white border border-[#E8E3D5] rounded-3xl p-6 sm:p-7 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h1 className="text-xl font-bold text-[#111916]">{t('auth.bannedTitle')}</h1>
-          <p className="text-sm text-[#5C6963] leading-relaxed">{t('auth.bannedMessage')}</p>
-          <div className="p-3 rounded-xl bg-[#F7F8F6] text-xs text-[#36423D]">
+          <h1 className="text-xl font-bold text-[#18221E]">{t('auth.bannedTitle')}</h1>
+          <p className="text-sm text-[#5E6B65] leading-relaxed">{t('auth.bannedMessage')}</p>
+          <div className="p-3.5 rounded-2xl bg-[#FAF8F2] border border-[#E8E3D5] text-xs text-[#394640]">
             <span className="font-semibold">{t('auth.reasonLabel')}: </span>
             <span>{bannedReason}</span>
           </div>
@@ -207,220 +207,189 @@ export const AuthPage: React.FC = () => {
   if (firebaseUser && firebaseUser.emailVerified && !profile) {
     const citiesForDist = getCitiesForDistrict(district);
     return (
-      <div className="min-h-[100dvh] bg-[#F7F8F6] flex items-center justify-center p-3 sm:p-4 pb-safe">
-        <div className="max-w-md w-full bg-white border border-[#E4E8E5] rounded-2xl p-4 sm:p-6 space-y-5">
-          <div className="flex items-center gap-2.5">
-            <img
-              src={branding.logoUrl}
-              alt={branding.siteName}
-              referrerPolicy="no-referrer"
-              className="w-8 h-8 rounded-full object-cover border border-[#E4E8E5] bg-white shrink-0"
-            />
-            <span className="text-base font-bold text-[#0B5D46]">{branding.siteName}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            {firebaseUser.photoURL && (
+      <div className="min-h-[100dvh] bg-[#FAF8F2] flex items-center justify-center p-4 pb-safe">
+        <div className="max-w-md w-full bg-white border border-[#E8E3D5] rounded-3xl overflow-hidden shadow-sm">
+          <div className="h-2 bg-gradient-to-r from-[#0B5345] via-[#D4AF37] to-[#0B5345]" />
+          <div className="p-5 sm:p-7 space-y-5">
+            <div className="flex items-center gap-2.5">
               <img
-                src={firebaseUser.photoURL}
-                alt={firebaseUser.displayName || 'Profile'}
+                src={branding.logoUrl}
+                alt={branding.siteName}
                 referrerPolicy="no-referrer"
-                className="w-12 h-12 rounded-full object-cover border border-[#E4E8E5] shrink-0"
+                className="w-9 h-9 rounded-full aspect-square object-cover ring-2 ring-[#D4AF37]/50 bg-[#085541] shrink-0"
               />
-            )}
-            <div>
-              <h1 className="text-xl font-bold text-[#111916]">
-                {t('auth.completeProfileTitle')}
-              </h1>
-              <p className="mt-0.5 text-xs text-[#5C6963]">{firebaseUser.email}</p>
+              <span className="text-base font-extrabold text-[#0B5345]">{branding.siteName}</span>
             </div>
-          </div>
-          {errorMsg && (
-            <div className="p-3 rounded-xl bg-[#FEF2F2] text-[#B91C1C] text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-          <form onSubmit={handleCompleteProfile} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-[#111916] mb-1.5">
-                {t('auth.name')}
-              </label>
-              <input
-                type="text"
-                required
-                minLength={2}
-                maxLength={80}
-                value={name || firebaseUser.displayName || ''}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('auth.namePlaceholder')}
-                className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[#111916] mb-1.5">
-                {t('profile.gender')}
-              </label>
-              <select
-                required
-                value={gender}
-                onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
-                className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
-              >
-                <option value="">{t('profile.selectGender')}</option>
-                <option value="male">{t('profile.male')}</option>
-                <option value="female">{t('profile.female')}</option>
-                <option value="other">{t('profile.otherGender')}</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[#111916] mb-1.5">
-                {t('auth.district')}
-              </label>
-              <select
-                required
-                value={district}
-                onChange={(e) => {
-                  setDistrict(e.target.value);
-                  setCityChoice('');
-                  setCustomCity('');
-                }}
-                className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
-              >
-                {KERALA_DISTRICTS.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.en}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[#111916] mb-1.5">
-                {t('profile.city')}
-              </label>
-              <select
-                required
-                value={cityChoice}
-                onChange={(e) => setCityChoice(e.target.value)}
-                className="w-full rounded-xl border border-[#D4DCD7] bg-white px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
-              >
-                <option value="">{t('profile.selectCity')}</option>
-                {citiesForDist.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.en}
-                  </option>
-                ))}
-                <option value="__other__">{t('profile.otherCity')}</option>
-              </select>
-            </div>
-
-            {cityChoice === '__other__' && (
+            <div className="flex items-center gap-3">
+              {firebaseUser.photoURL && (
+                <img
+                  src={firebaseUser.photoURL}
+                  alt={firebaseUser.displayName || 'Profile'}
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-full object-cover ring-2 ring-[#E8E3D5] shrink-0"
+                />
+              )}
               <div>
+                <h1 className="text-xl font-bold text-[#18221E]">
+                  {t('auth.completeProfileTitle')}
+                </h1>
+                <p className="mt-0.5 text-xs text-[#5E6B65]">{firebaseUser.email}</p>
+              </div>
+            </div>
+            {errorMsg && (
+              <div className="p-3 rounded-2xl bg-[#FEF2F2] text-[#B91C1C] text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+            <form onSubmit={handleCompleteProfile} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+                  {t('auth.name')}
+                </label>
                 <input
                   type="text"
                   required
+                  minLength={2}
                   maxLength={80}
-                  value={customCity}
-                  onChange={(e) => setCustomCity(e.target.value)}
-                  placeholder={t('profile.enterCityPlaceholder')}
-                  className="w-full rounded-xl border border-[#D4DCD7] px-4 py-2.5 text-base sm:text-sm min-h-[44px]"
+                  value={name || firebaseUser.displayName || ''}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t('auth.namePlaceholder')}
+                  className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-4 py-2.5 text-base sm:text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
                 />
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl bg-[#0B5D46] text-white text-sm font-semibold hover:bg-[#094B38] disabled:opacity-50 min-h-[48px]"
-            >
-              {loading ? <CircleLoader size="sm" tone="light" /> : t('auth.saveAndContinue')}
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              className="w-full py-2 text-xs text-[#5C6963] hover:text-[#111916]"
-            >
-              {t('nav.logout')}
-            </button>
-          </form>
+              <div>
+                <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+                  {t('profile.gender')}
+                </label>
+                <select
+                  required
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other' | '')}
+                  className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
+                >
+                  <option value="">{t('profile.selectGender')}</option>
+                  <option value="male">{t('profile.male')}</option>
+                  <option value="female">{t('profile.female')}</option>
+                  <option value="other">{t('profile.otherGender')}</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+                  {t('auth.district')}
+                </label>
+                <select
+                  required
+                  value={district}
+                  onChange={(e) => {
+                    setDistrict(e.target.value);
+                    setCityChoice('');
+                    setCustomCity('');
+                  }}
+                  className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
+                >
+                  {KERALA_DISTRICTS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.en}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#18221E] mb-1.5">
+                  {t('profile.city')}
+                </label>
+                <select
+                  required
+                  value={cityChoice}
+                  onChange={(e) => setCityChoice(e.target.value)}
+                  className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
+                >
+                  <option value="">{t('profile.selectCity')}</option>
+                  {citiesForDist.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.en}
+                    </option>
+                  ))}
+                  <option value="__other__">{t('profile.otherCity')}</option>
+                </select>
+              </div>
+
+              {cityChoice === '__other__' && (
+                <div>
+                  <input
+                    type="text"
+                    required
+                    maxLength={80}
+                    value={customCity}
+                    onChange={(e) => setCustomCity(e.target.value)}
+                    placeholder={t('profile.enterCityPlaceholder')}
+                    className="w-full rounded-2xl border border-[#E8E3D5] bg-[#FAF8F2] px-4 py-2.5 text-base sm:text-sm min-h-[44px] focus:outline-none focus:border-[#0B5345]"
+                  />
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 rounded-full bg-[#0B5345] text-white text-sm font-semibold hover:bg-[#083F35] disabled:opacity-50 min-h-[48px] transition-colors shadow-sm"
+              >
+                {loading ? <CircleLoader size="sm" tone="light" /> : t('auth.saveAndContinue')}
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                className="w-full py-2 text-xs text-[#5E6B65] hover:text-[#18221E]"
+              >
+                {t('nav.logout')}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F7F8F6] flex flex-col pb-safe">
-      {/* Compact Top Bar */}
-      <header className="bg-white border-b border-[#E4E8E5] pt-safe">
-        <div className="h-14 sm:h-16 px-3 sm:px-4 md:px-8 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-gradient-to-b from-[#0E5E4E] via-[#0B5345] to-[#083D32] text-white flex flex-col justify-between pt-safe pb-safe pl-safe pr-safe relative">
+      {/* Subtle decorative warm-gold glow accent */}
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(92vw,560px)] aspect-square rounded-full bg-[#D4AF37]/10 blur-3xl" />
+
+      {/* Top right install button */}
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-4 flex items-center justify-end min-h-[48px]">
+        <PWAInstallButton compact />
+      </div>
+
+      {/* Centered Kerala emerald & gold login stage (matches reference Login mockup) */}
+      <main className="relative z-10 flex-1 flex items-center justify-center px-5 py-6 sm:py-10">
+        <div className="w-full max-w-md flex flex-col items-center text-center">
+          {/* Warm gold circular emblem holding dynamic app logo */}
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#F2B632] p-1 shadow-2xl shadow-black/25 ring-4 ring-[#F2B632]/25 flex items-center justify-center overflow-hidden">
             <img
               src={branding.logoUrl}
               alt={branding.siteName}
               referrerPolicy="no-referrer"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-[#E4E8E5] bg-white shrink-0"
+              className="w-full h-full rounded-full aspect-square object-cover bg-[#085541]"
             />
-            <span className="text-base sm:text-lg font-bold text-[#0B5D46] whitespace-nowrap truncate">
-              {branding.siteName}
-            </span>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <PWAInstallButton compact />
-          </div>
-        </div>
-      </header>
 
-      {/* Main Split Hero + Google Sign-In Card */}
-      <div className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10 grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8 items-stretch">
-        {/* Left: Kerala Community Cultural Visual */}
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden min-h-[200px] sm:min-h-[260px] lg:min-h-[540px] border border-[#E4E8E5] bg-[#0B5D46]">
-          <img
-            src="/src/assets/images/hero_kerala_vista_1797313251321.jpg"
-            alt={branding.siteName}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent flex flex-col justify-end p-5 sm:p-6 md:p-8 text-white">
-            <p className="text-xs font-medium tracking-wide text-[#F6C86E]">
-              {branding.siteName}
-            </p>
-            <h1 className="mt-1.5 sm:mt-2 text-xl sm:text-2xl md:text-4xl font-bold leading-tight text-balance">
-              {t('tagline')}
-            </h1>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-white/85 max-w-md leading-relaxed">
-              Job opportunities, community support, local events, and safe chats — a trusted network for the Keralam community.
-            </p>
-          </div>
-        </div>
+          <h1 className="mt-6 sm:mt-7 fluid-hero-title font-extrabold tracking-tight text-white">
+            {branding.siteName}
+          </h1>
 
-        {/* Right: Google Auth Card */}
-        <div className="bg-white border border-[#E4E8E5] rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-10 flex flex-col justify-center space-y-5 sm:space-y-6">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <img
-                src={branding.logoUrl}
-                alt={branding.siteName}
-                referrerPolicy="no-referrer"
-                className="w-12 h-12 rounded-2xl object-cover border border-[#E4E8E5] bg-white shrink-0"
-              />
-              <div>
-                <p className="text-xs font-semibold text-[#0B5D46] tracking-wide">
-                  {branding.siteName}
-                </p>
-                <h2 className="mt-0.5 text-2xl md:text-3xl font-bold text-[#111916]">
-                  {t('auth.loginTitle')}
-                </h2>
-              </div>
-            </div>
-            <p className="mt-2 text-sm text-[#5C6963] leading-relaxed">
-              {t('auth.signupSubtitle')}
-            </p>
-          </div>
+          <p className="mt-3 text-lg sm:text-xl font-semibold text-white/95">
+            മലയാളികളുടെ സ്വന്തം ഇടം
+          </p>
+
+          <p className="mt-3.5 text-sm sm:text-base text-white/80 max-w-sm leading-relaxed">
+            {t('tagline')}
+          </p>
 
           {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-[#FEF2F2] text-[#B91C1C] text-xs flex items-start gap-2.5">
+            <div className="mt-6 w-full p-3.5 rounded-2xl bg-[#FEF2F2] text-[#B91C1C] text-xs flex items-start gap-2.5 text-left shadow-lg">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
@@ -430,7 +399,7 @@ export const AuthPage: React.FC = () => {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full py-3.5 px-5 rounded-xl border border-[#D4DCD7] bg-white hover:bg-[#F7F8F6] text-sm font-semibold text-[#111916] flex items-center justify-center gap-3 min-h-[52px] transition-colors disabled:opacity-50"
+            className="mt-9 w-full py-3.5 px-6 rounded-full bg-white hover:bg-[#FAF8F2] text-[15px] font-bold text-[#18221E] flex items-center justify-center gap-3 min-h-[54px] shadow-xl shadow-black/20 active:scale-[0.99] transition-all disabled:opacity-60"
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -457,20 +426,22 @@ export const AuthPage: React.FC = () => {
             <button
               type="button"
               onClick={logout}
-              className="w-full py-2 text-xs text-[#5C6963] hover:text-[#111916]"
+              className="mt-4 py-2 text-xs text-white/80 hover:text-white underline"
             >
               {t('nav.logout')}
             </button>
           )}
 
-          <p className="text-xs text-[#5C6963] leading-relaxed">
+          <p className="mt-5 text-xs text-white/75 leading-relaxed max-w-xs">
             {t('auth.agreeTerms')}{' '}
-            <Link to="/privacy" className="text-[#0B5D46] underline font-medium">
+            <Link to="/privacy" className="text-[#F2B632] underline font-semibold hover:text-white">
               {t('nav.privacy')}
             </Link>
           </p>
         </div>
-      </div>
+      </main>
+
+      <div className="relative z-10 h-6" />
     </div>
   );
 };
